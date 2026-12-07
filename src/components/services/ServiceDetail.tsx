@@ -34,6 +34,8 @@ export default async function ServiceDetail({
   );
   const [publishedTherapies, publishedPackages] = await Promise.all([catalogTherapies(), catalogPackages()]);
   const related = relatedServices<Service>(service, [...publishedTherapies, ...publishedPackages]);
+  const options = related.length > 0 ? related : [...("type" in service ? publishedPackages : publishedTherapies)]
+    .filter((item) => item.slug !== service.slug).slice(0, 3);
 
   const sections = [
     ["What it is", service.whatItIs],
@@ -155,11 +157,11 @@ export default async function ServiceDetail({
 
           <section className="mt-16 border-t border-border pt-10" aria-labelledby="related-treatments">
               <h2 id="related-treatments" className="font-heading text-3xl font-semibold text-primary">
-                Related treatments
+                {related.length ? "Related services and treatment plans" : "Other services to explore"}
               </h2>
-              <p className="mt-3 max-w-2xl text-muted">Compare related services and ask your practitioner whether you need any preparation, follow-up, or additional care.</p>
-              {related.length > 0 && <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {related.map((item) => (
+              <p className="mt-3 max-w-2xl text-muted">Compare your options and ask your practitioner about preparation, follow-up, and whether any additional care is appropriate for you.</p>
+              {options.length > 0 && <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {options.map((item) => (
                   <li key={item.slug}>
                     <Link
                       href={serviceHref(item)}
@@ -167,15 +169,15 @@ export default async function ServiceDetail({
                     >
                       <span>
                         <span className="block font-heading text-xl font-semibold text-primary">{item.name}</span>
-                        {item.hook && <span className="mt-2 block text-sm text-muted">{item.hook}</span>}
+                        <span className="mt-2 block text-sm text-muted">{item.hook || item.shortDescription}</span>
                       </span>
                       <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-strong" />
                     </Link>
                   </li>
                 ))}
               </ul>}
-              <Link href="/services/therapies#panchakarma" className="mt-5 inline-block text-sm font-semibold text-primary underline">
-                Explore the Panchakarma guide
+              <Link href="/contact" className="mt-5 inline-block text-sm font-semibold text-primary underline">
+                Ask the clinic about your options
               </Link>
           </section>
         </article>

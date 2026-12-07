@@ -70,7 +70,7 @@ export const therapies: readonly TherapyDetail[] = [
       "A discussion about the order, heat level, products, and duration. Leave promptly if you feel unwell, dizzy, or too hot.",
     goodToKnow:
       "Check first if pregnant, sensitive to heat, dehydrated, affected by a heart or blood-pressure concern, or managing a skin condition or recent injury. Confirm ingredients if you have allergies.",
-    relatedSlugs: ["ayurvedic-massage", "ayurvedic-massage-sauna-steam"],
+    relatedSlugs: ["ayurvedic-massage", "single-herbal-steam", "ayurvedic-massage-sauna-steam"],
   }),
   therapy({
     slug: "potli-massage-therapy",
@@ -252,7 +252,7 @@ export const therapies: readonly TherapyDetail[] = [
       "Warm, humid air and possible herbal aromas. Tell the practitioner immediately if you feel unwell.",
     goodToKnow:
       "Consult first if pregnant, heat-sensitive, dehydrated, experiencing heart or blood-pressure concerns, or managing asthma or a skin condition. Ask about the herbs if you have allergies.",
-    relatedSlugs: ["sauna-steam-single", "sauna-steam-group"],
+    relatedSlugs: ["sauna-steam-single", "sauna-steam-group", "ayurvedic-massage-herbal-steam"],
   }),
   therapy({
     slug: "sauna-steam-single",
@@ -282,7 +282,7 @@ export const therapies: readonly TherapyDetail[] = [
       "A warm environment with differing levels of humidity depending on the selected option.",
     goodToKnow:
       "Ask first if pregnant, heat-sensitive, dehydrated, or managing heart, blood-pressure, respiratory, or skin concerns. Avoid the session if unwell or after alcohol.",
-    relatedSlugs: ["single-herbal-steam", "sauna-steam-group"],
+    relatedSlugs: ["single-herbal-steam", "sauna-steam-group", "ayurvedic-massage-sauna-steam"],
   }),
   therapy({
     slug: "sauna-steam-group",

@@ -121,7 +121,7 @@ export const packageRecords = {
       "A single combination visit. Ask about the time, what clothing to bring, and whether products are included.",
     goodToKnow:
       "Consult first if pregnant, heat-sensitive, dehydrated, managing cardiovascular or skin concerns, or recovering from an injury. Confirm product ingredients if you have allergies.",
-    relatedSlugs: ["ayurvedic-massage-herbal-steam", "ayurvedic-massage"],
+    relatedSlugs: ["ayurvedic-massage", "sauna-steam-single", "ayurvedic-massage-herbal-steam"],
   },
 } as const satisfies Record<string, TreatmentPackage>;
 
