@@ -7,7 +7,7 @@ const mapCoordinates = "27.6725008,85.3877894";
 
 export const contact = {
   centreName: "Kanchan Ayurvedic Upachar Kendra",
-  addressLines: ["Naya Thimi", "Bhaktapur, Nepal"],
+  addressLines: ["Madhyapur Thimi–4", "Bhaktapur, Nepal"],
   mapShareUrl: "https://maps.app.goo.gl/jhvauL9BNgJWSfVG6",
   mapCoordinates,
   mapEmbedUrl: `https://www.google.com/maps?q=${mapCoordinates}&output=embed`,

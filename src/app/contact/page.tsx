@@ -9,7 +9,7 @@ import SocialIcon from "@/components/layout/SocialIcon";
 export const metadata: Metadata = pageMetadata(
   "/contact",
   "Contact & Location",
-  "Contact Kanchan Ayurvedic Upachar Kendra in Naya Thimi, Bhaktapur, Nepal.",
+  "Contact Kanchan Ayurvedic Upachar Kendra in Madhyapur Thimi–4, Bhaktapur, Nepal.",
 );
 
 const focusRing =
@@ -28,7 +28,7 @@ export default function ContactPage() {
           </p>
           <h1 className="mt-5 font-heading text-5xl font-medium text-primary sm:text-6xl">Contact Us</h1>
           <p className="mt-5 font-body leading-relaxed">
-            Reach out to ask about services and appointments. Find the clinic at its verified map pin in Naya Thimi, Bhaktapur.
+            Reach out to ask about services and appointments. Find the clinic at its verified map pin in Madhyapur Thimi–4, Bhaktapur.
           </p>
         </header>
 

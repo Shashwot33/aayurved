@@ -86,11 +86,11 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
           className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <Image
-            src="/images/kanchan-logo.png"
+            src="/images/kanchan-seal.png"
             alt=""
             width={44}
             height={44}
-            className="h-10 w-10 shrink-0 rounded-full bg-background object-contain lg:h-11 lg:w-11"
+            className="h-10 w-10 shrink-0 rounded-full bg-white object-contain lg:h-11 lg:w-11"
           />
           <span className="flex flex-col whitespace-nowrap leading-none">
             <span className="font-heading text-xl font-semibold tracking-[0.12em] text-primary sm:text-[1.5rem]">

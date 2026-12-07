@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 export const metadata = pageMetadata(
   "/about",
   "About Us",
-  "Get to know Kanchan Ayurvedic Upachar Kendra, an Ayurvedic wellness centre in Naya Thimi, Bhaktapur, Nepal.",
+  "Get to know Kanchan Ayurvedic Upachar Kendra, an Ayurvedic wellness centre in Madhyapur Thimi–4, Bhaktapur, Nepal.",
 );
 
 const offerings = [
@@ -59,7 +59,7 @@ export default function AboutPage() {
 
             <p className="mt-7 max-w-xl font-body text-base leading-relaxed sm:text-lg">
               Welcome to Kanchan Ayurvedic Upachar Kendra, an
-              Ayurvedic wellness centre located in Naya Thimi,
+              Ayurvedic wellness centre located in Madhyapur Thimi–4,
               Bhaktapur, Nepal.
             </p>
 
@@ -94,7 +94,7 @@ export default function AboutPage() {
             <div className="flex min-h-96 flex-col items-center justify-center rounded-md border border-accent/40 px-8 py-14 text-center">
               <div className="rounded-full border border-accent/30 bg-background p-5 shadow-sm">
                 <Image
-                  src="/images/kanchan-logo.png"
+                  src="/images/kanchan-seal.png"
                   alt="Kanchan Ayurvedic Upachar Kendra official logo"
                   width={150}
                   height={150}
@@ -115,7 +115,7 @@ export default function AboutPage() {
 
               <div className="mt-7 flex items-center gap-2 font-body text-sm text-foreground/70">
                 <MapPin aria-hidden="true" className="h-4 w-4 text-accent" />
-                Naya Thimi, Bhaktapur
+                Madhyapur Thimi–4, Bhaktapur
               </div>
             </div>
           </div>
@@ -181,7 +181,7 @@ export default function AboutPage() {
               We Would Love to Hear From You
             </h2>
             <p className="mt-4 font-body text-sm leading-relaxed text-foreground/75">
-              Naya Thimi, Bhaktapur, Nepal
+              Madhyapur Thimi–4, Bhaktapur, Nepal
             </p>
           </div>
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const brandName = "Kanchan Ayurvedic Upachar Kendra";
 export const homeTitle = `${brandName} | Ayurvedic Wellness`;
 export const homeDescription =
-  "Explore Ayurvedic therapies, wellness treatments, and treatment packages at Kanchan Ayurvedic Upachar Kendra in Naya Thimi, Bhaktapur, Nepal.";
+  "Explore Ayurvedic therapies, wellness treatments, and treatment packages at Kanchan Ayurvedic Upachar Kendra in Madhyapur Thimi–4, Bhaktapur, Nepal.";
 
 function getSiteOrigin(value: string | undefined): string | undefined {
   if (!value) return undefined;

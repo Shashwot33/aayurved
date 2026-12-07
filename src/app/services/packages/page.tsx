@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 export const metadata = pageMetadata(
   "/services/packages",
   "Treatment Plans & Combinations",
-  "Explore treatment plans and combinations at Kanchan Ayurvedic Upachar Kendra in Naya Thimi, Bhaktapur.",
+  "Explore treatment plans and combinations at Kanchan Ayurvedic Upachar Kendra in Madhyapur Thimi–4, Bhaktapur.",
 );
 
 const focusRing =

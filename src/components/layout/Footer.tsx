@@ -29,7 +29,7 @@ export default function Footer() {
               className={`inline-flex items-start gap-3 rounded-sm ${focusRing}`}
             >
               <Image
-                src="/images/kanchan-logo.png"
+                src="/images/kanchan-seal.png"
                 alt=""
                 width={64}
                 height={64}

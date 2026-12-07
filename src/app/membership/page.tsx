@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 export const metadata = pageMetadata(
   "/membership",
   "Membership",
-  "Inquire about membership at Kanchan Ayurvedic Upachar Kendra in Naya Thimi, Bhaktapur, Nepal.",
+  "Inquire about membership at Kanchan Ayurvedic Upachar Kendra in Madhyapur Thimi–4, Bhaktapur, Nepal.",
 );
 
 const focusRing =
@@ -128,7 +128,7 @@ export default function MembershipPage() {
                     className="mt-7 block h-px w-16 bg-accent"
                   />
                   <p className="mt-5 font-body text-sm leading-relaxed text-foreground/75">
-                    Naya Thimi, Bhaktapur, Nepal
+                    Madhyapur Thimi–4, Bhaktapur, Nepal
                   </p>
                 </div>
               </div>
