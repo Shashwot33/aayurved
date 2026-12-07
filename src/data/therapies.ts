@@ -17,7 +17,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Ayurvedic Massage",
     category: "Massage & Body Therapies",
     price: "Rs. 1,200",
-    image: "/images/editorial/massage.webp",
+    image: "/images/therapies/ayurvedic-massage-hd.webp",
     hook: "Steady oil massage at a comfortable pace.",
     shortDescription: "Traditional oil massage uses steady strokes. Agree on the pressure and areas to focus on.",
     overview: [
@@ -47,7 +47,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Ayurvedic Massage + Herbal Steam",
     category: "Combination Treatments",
     price: "Rs. 1,500",
-    image: "/images/therapies/ayurvedic-massage-herbal-steam.jpg",
+    image: "/images/therapies/ayurvedic-massage-herbal-steam-hd.webp",
     hook: "Traditional massage paired with herbal steam.",
     shortDescription: "Massage is paired with herbal steam. Ask which comes first and how warm the steam is.",
     overview: [
@@ -109,7 +109,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Ayurvedic Facial",
     category: "Specialty Care",
     price: "Rs. 1,500",
-    image: "/images/therapies/ayurvedic-facial.jpg",
+    image: "/images/therapies/ayurvedic-facial-hd.webp",
     hook: "Facial care with time to discuss skin sensitivities.",
     shortDescription: "A facial-care session with topical products. Ask what will be used if your skin is sensitive.",
     overview: [
@@ -139,7 +139,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Acupuncture",
     category: "Specialty Care",
     price: "Rs. 500",
-    image: "/images/therapies/acupuncture.jpg",
+    image: "/images/therapies/acupuncture-hd.webp",
     hook: "A traditional practice using fine needles.",
     shortDescription: "A practitioner uses fine needles at selected points. Ask about hygiene and qualifications.",
     overview: [
@@ -169,7 +169,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Detox Foot Spa",
     category: "Specialty Care",
     price: "Rs. 300",
-    image: "/images/editorial/foot-bath.webp",
+    image: "/images/therapies/detox-foot-spa-hd.webp",
     hook: "A foot-focused spa session.",
     shortDescription: "A spa session focused on the feet. Ask what the session includes and which products are used.",
     overview: [
@@ -199,7 +199,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Ayurvedic Massage with Therapy (Cupping, Tens)",
     category: "Massage & Body Therapies",
     price: "Rs. 1,500",
-    image: "/images/editorial/cupping.webp",
+    image: "/images/therapies/ayurvedic-massage-with-therapy-cupping-tens-hd.webp",
     hook: "Massage with cupping and TENS options.",
     shortDescription: "This option lists massage, cupping and TENS. Ask what each part involves before deciding.",
     overview: [
@@ -229,7 +229,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Single Herbal Steam",
     category: "Steam & Sauna",
     price: "Rs. 500",
-    image: "/images/therapies/single-herbal-steam.jpg",
+    image: "/images/therapies/single-herbal-steam-hd.webp",
     hook: "One herbal-steam session with agreed warmth.",
     shortDescription: "A single herbal-steam session. Confirm the herbs, heat level and session length before your visit.",
     overview: [
@@ -259,7 +259,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Sauna/Steam (Single)",
     category: "Steam & Sauna",
     price: "Rs. 800",
-    image: "/images/therapies/sauna-steam-single.jpg",
+    image: "/images/therapies/sauna-steam-single-hd.webp",
     hook: "A sauna or steam visit for one person.",
     shortDescription: "A sauna or steam session for one person. Check the available setup and heat level before booking.",
     overview: [
@@ -289,7 +289,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Sauna/Steam (Group)",
     category: "Steam & Sauna",
     price: "Rs. 500",
-    image: "/images/therapies/sauna-steam-group.jpg",
+    image: "/images/therapies/sauna-steam-group-hd.webp",
     hook: "A shared sauna or steam visit.",
     shortDescription: "A group sauna or steam session. Confirm group size, privacy and heat before your visit.",
     overview: [
@@ -319,7 +319,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Head Massage + Shiro-Dhara",
     category: "Combination Treatments",
     price: "Rs. 700",
-    image: "/images/therapies/head-massage-shirodhara.png",
+    image: "/images/therapies/head-massage-shiro-dhara-hd.webp",
     hook: "Head massage paired with Shiro-Dhara.",
     shortDescription: "Head massage is paired with Shiro-Dhara. Ask about the order, positioning and products.",
     overview: [
@@ -349,7 +349,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Basti + Tens/Cupping + Whole-body + Steam",
     category: "Combination Treatments",
     price: "Rs. 2,000",
-    image: "/images/therapies/basti-tens-cupping-whole-body-steam.jpg",
+    image: "/images/therapies/basti-tens-cupping-whole-body-steam-hd.webp",
     hook: "A combined visit with Basti and other therapies.",
     shortDescription: "This listing combines several therapies. Ask the practitioner to explain each component.",
     overview: [
@@ -379,7 +379,7 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Leech Therapy",
     category: "Specialty Care",
     price: "Rs. 500",
-    image: "/images/therapies/leech-therapy.jpg",
+    image: "/images/therapies/leech-therapy-hd.webp",
     hook: "A traditional procedure requiring professional oversight.",
     shortDescription: "A practitioner applies medicinal leeches. Ask about screening, hygiene and aftercare first.",
     overview: [
@@ -409,7 +409,8 @@ export const therapies: readonly TherapyDetail[] = [
     name: "Kothi/Musa/Khil",
     category: "Specialty Care",
     price: "Rs. 500",
-    image: "/images/therapies/kothi-musa-khil.png",
+    image: "/images/therapies/kothi-musa-khil-hd.webp",
+    imageAlt: "Illustrative still life of herbs and bowls in an Ayurvedic treatment room",
     hook: "Ask the practitioner what this listing involves.",
     shortDescription: "The centre lists this service by name. Ask the practitioner to explain it before booking.",
     overview: [

@@ -36,7 +36,7 @@ export default function TherapyCards({
                 <article className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-[border-color,box-shadow,transform] duration-500 hover:border-accent hover:shadow-lg motion-safe:hover:-translate-y-1">
                   <div className="relative aspect-[4/3] w-full bg-primary/5">
                     <ImageOrPlaceholder
-                      src={service.image ?? therapyImage(service.id)}
+                      src={service.image ?? therapyImage(service.id, service.slug)}
                       alt={service.name}
                       sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
                       className="aspect-[4/3]"
