@@ -1,7 +1,7 @@
 import "./visit-bento.css";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Leaf } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
 import ImageOrPlaceholder from "@/components/services/ImageOrPlaceholder";
 import { contact } from "@/lib/contact";
@@ -14,9 +14,13 @@ export default function VisitBento({ therapies }: { therapies: readonly TherapyD
   return (
     <section aria-labelledby="services-overview-heading" className="bg-surface">
       <div className="mx-auto max-w-7xl px-5 pb-12 pt-7 sm:px-8 sm:pb-16 lg:px-10">
-        <h2 id="services-overview-heading" className="mb-5 text-center font-heading text-4xl text-primary">
-          Our Services
-        </h2>
+        <div className="mx-auto mb-5 flex max-w-xl items-center justify-center gap-3 sm:gap-5">
+          <span aria-hidden="true" className="h-px flex-1 bg-accent/75" />
+          <Leaf aria-hidden="true" className="size-4 shrink-0 -rotate-35 text-primary/65" />
+          <h2 id="services-overview-heading" className="text-center font-heading text-4xl text-primary">Our Services</h2>
+          <Leaf aria-hidden="true" className="size-4 shrink-0 rotate-35 text-primary/65" />
+          <span aria-hidden="true" className="h-px flex-1 bg-accent/75" />
+        </div>
         <Reveal>
           <ServiceChips services={therapies.map(({ slug, name, catalogName }) => ({ slug, name: catalogName ?? name }))} />
         </Reveal>

@@ -18,7 +18,7 @@ export async function loginOwner(formData: FormData): Promise<void> {
     redirect("/admin/login?error=origin");
   }
 
-  const email = formData.get("email");
+  const username = formData.get("username") ?? formData.get("email");
   const password = formData.get("password");
 
   // Temporary single-server protection; replace before commercial deployment.
@@ -30,7 +30,7 @@ export async function loginOwner(formData: FormData): Promise<void> {
   }
 
   ownerLoginLimiter.fail(key);
-  const valid = await verifyOwnerCredentials(config, email, password);
+  const valid = await verifyOwnerCredentials(config, username, password);
 
   if (!valid) {
     await new Promise((resolve) => setTimeout(resolve, 500));

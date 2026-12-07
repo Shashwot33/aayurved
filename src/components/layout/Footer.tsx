@@ -19,7 +19,7 @@ const focusRing =
 
 export default function Footer() {
   return (
-    <footer className="bg-primary text-background">
+    <footer className="border-t-2 border-accent bg-primary text-background">
       <div className="mx-auto max-w-7xl px-6 pb-8 pt-16 sm:px-8 sm:pt-20 lg:px-10">
         <div className="grid gap-12 border-b border-background/20 pb-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-16">
           <div>

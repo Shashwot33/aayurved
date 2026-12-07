@@ -1,22 +1,27 @@
 .vb-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
 .vb-chip {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding-inline: clamp(0.75rem, 1.6vw, 1.4rem);
+  width: 100%;
+  height: 100%;
+  min-height: 4.75rem;
+  padding: 0.55rem 0.35rem;
   border: 1px solid var(--border);
   border-radius: 0.875rem;
   background: color-mix(in srgb, var(--secondary) 36%, var(--surface));
   color: var(--primary);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -126,6 +131,7 @@
 }
 
 .vb-about .vb-content { max-width: 26rem; }
+.vb-plan, .vb-tile { background: var(--secondary); }
 
 .vb-h {
   color: var(--primary);
@@ -150,6 +156,11 @@
 }
 
 .vb-btn:is(:hover, :focus-visible) { text-decoration: underline; }
+.vb-about .vb-btn {
+  --button-fill: var(--accent);
+  --button-fill-hover: color-mix(in srgb, var(--accent) 74%, var(--primary-foreground));
+  --button-ink: var(--foreground);
+}
 .vb-about a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .vb-tile { padding: 0.5rem; }
@@ -160,11 +171,13 @@
 .vb-tile:is(:hover, :focus-visible) .vb-arrow { background: var(--primary); color: var(--primary-foreground); }
 
 @media (min-width: 640px) {
+  .vb-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .vb-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vb-bento-featured > :first-child { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1024px) {
+  .vb-chips { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .vb-bento { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .vb-bento-featured { grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)); }
   .vb-bento-featured > :first-child { grid-column: auto; }

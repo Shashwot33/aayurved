@@ -1,6 +1,4 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { ownerSmsEnabled } from "@/lib/admin/owner-sms";
 import { ownerConfig } from "@/lib/admin/owner-config";
 import { loginOwner } from "./actions";
 
@@ -31,18 +29,18 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
           {!configuration && <p role="status" className="text-sm text-muted">Set the owner credentials in the server environment to enable sign-in.</p>}
           {error === "origin" && configuration && <p role="alert">Open <a className="underline" href={configuration.origin + "/admin/login"}>the configured sign-in address</a> and try again.</p>}
           {error && error !== "origin" && <p role="alert">{error === "limited" ? "Too many attempts. Try again in 15 minutes." : "Sign-in failed. Check your credentials."}</p>}
-          {(!configuration?.password || configuration?.username) && <label className="grid gap-2 text-sm font-semibold">
-            {configuration?.username ? "Username" : "Email address"}
+          <label className="grid gap-2 text-sm font-semibold">
+            Username
             <input
-              type={configuration?.username ? "text" : "email"}
-              name="email"
+              type="text"
+              name="username"
               autoComplete="username"
               required
               maxLength={254}
               className="min-h-12 w-full rounded-lg border border-border bg-background px-4 text-foreground"
-              placeholder={configuration?.username ? "Enter your username" : "Enter your email"}
+              placeholder="Enter your username"
             />
-          </label>}
+          </label>
 
           <label className="grid gap-2 text-sm font-semibold">
             Password
@@ -65,7 +63,6 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
           </button>
         </form>
 
-        {ownerSmsEnabled() && <p className="mt-6 text-center text-sm"><Link href="/admin/login/phone" className="font-semibold text-primary underline">Owner registration and mobile sign-in</Link></p>}
         <p className="mt-4 text-center text-xs text-muted">
           Recovery access for the superadmin.
         </p>
