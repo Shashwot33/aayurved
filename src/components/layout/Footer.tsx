@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { clinicNumbers, contact } from "@/lib/contact";
-import SocialIcon from "./SocialIcon";
+import SocialLinks from "./SocialLinks";
 import { homeHref } from "./navbar/navData";
 
 const links = [
@@ -12,6 +12,7 @@ const links = [
   { label: "Reviews", href: "/reviews" },
   { label: "Blog", href: "/blog" },
   { label: "Contact Us", href: "/contact" },
+  { label: "Our credentials", href: "/credentials" },
 ] as const;
 
 const focusRing =
@@ -120,18 +121,7 @@ export default function Footer() {
               </a>
             </div>
             <div className="mt-4 flex gap-4">
-              {contact.facebookUrl && (
-                <a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook page" className={focusRing}>
-                  <SocialIcon platform="facebook" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              )}
-              {contact.instagramUrl && (
-                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram page" className={focusRing}>
-                  <SocialIcon platform="instagram" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              )}
+              <SocialLinks />
             </div>
           </div>
         </div>

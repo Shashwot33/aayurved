@@ -15,6 +15,7 @@
     "test": "node --test --test-isolation=none tests/contact-seo.test.mjs",
     "test:frontend": "node --test --test-isolation=none tests/frontend.http.mjs",
     "test:assets": "node --test tests/public-assets.test.mjs",
+    "test:credentials": "node --conditions=react-server --test tests/credentials-and-related.test.mjs",
     "test:browser": "node tests/frontend.browser.mjs",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/db.ts migrate",
     "db:seed": "node --env-file-if-exists=.env.local scripts/db.ts seed",

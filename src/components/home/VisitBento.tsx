@@ -23,6 +23,11 @@ export default function VisitBento({ therapies }: { therapies: readonly TherapyD
         </div>
         <Reveal>
           <ServiceChips services={therapies.map(({ slug, name, catalogName }) => ({ slug, name: catalogName ?? name }))} />
+          <div className="mt-4 text-center">
+            <Link href="/services/therapies#panchakarma" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline decoration-accent underline-offset-4">
+              Explore Panchakarma <ArrowRight aria-hidden="true" size={16} />
+            </Link>
+          </div>
         </Reveal>
         <div className={`vb-bento${featured ? " vb-bento-featured" : ""}`}>
           <Reveal index={1}>

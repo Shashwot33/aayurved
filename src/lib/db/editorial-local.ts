@@ -8,7 +8,7 @@ export function localEditorialWritable() {
   return process.env.NODE_ENV !== "production" || process.env.ALLOW_LOCAL_STORE === "true";
 }
 
-export function localEditorialStore<T>(name: "articles" | "offerings" | "owner-accounts" | "admin-sessions") {
+export function localEditorialStore<T>(name: "articles" | "offerings" | "owner-accounts" | "admin-sessions" | "credentials") {
   const folder = resolve(".data");
   const filename = resolve(folder, name + ".json");
   const state = globalThis as typeof globalThis & { editorialWrites?: Map<string, Promise<unknown>> };

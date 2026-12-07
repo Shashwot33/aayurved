@@ -2,6 +2,7 @@ import EditorialBackdrop from "@/components/layout/EditorialBackdrop";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import TherapyCards from "@/components/services/TherapyCards";
+import PanchakarmaGroup from "@/components/services/PanchakarmaGroup";
 import { catalogTherapyCategories } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/site-metadata";
 
@@ -41,6 +42,7 @@ export default async function TherapiesPage() {
           </p>
         </header>
 
+        <PanchakarmaGroup />
         <TherapyCards categories={therapyCategories} />
       </div>
     </div>

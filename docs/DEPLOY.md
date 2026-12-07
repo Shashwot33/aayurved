@@ -6,9 +6,11 @@ Deploy with `npm run start`. Set `SITE_URL` and `APP_BASE_URL` to the verified
 HTTPS origin. Keep deployment credentials in server environment settings.
 
 1. Back up the PostgreSQL database. Set `PHONE_ENC_KEY` before running
-   `npm run db:migrate` through migration 012 as the database owner.
+   `npm run db:migrate` through migration 013 as the database owner.
    Keep migration names and applied SQL unchanged. Grant the app roles only
    the privileges documented in the README and the `db/grant-*.sql` scripts.
+   For durable certificate publishing on a static catalog, set
+   `CREDENTIALS_SOURCE=database` and use the content reader and writer grants.
 2. Configure the database connection roles, the superadmin username, its
    encoded password, the password pepper, and the session secret. Remove any
    production `ADMIN_PASSWORD` variable.

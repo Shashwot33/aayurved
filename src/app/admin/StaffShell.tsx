@@ -14,6 +14,7 @@ export default function StaffShell({ name, children }: { name: string; children:
           <Link href="/admin/blogs" className="flex min-h-11 items-center underline">Blogs</Link>
           <Link href="/admin/offerings" className="flex min-h-11 items-center underline">Add services &amp; packages</Link>
           <Link href="/admin/reviews" className="flex min-h-11 items-center underline">Reviews</Link>
+          <Link href="/admin/credentials" className="flex min-h-11 items-center underline">Our credentials</Link>
           {(name === "Superadmin" || catalogSource() === "database") && <Link href="/admin/audit" className="flex min-h-11 items-center underline">Audit history</Link>}
           <form action="/admin/logout" method="post">
             <button type="submit" className="flex min-h-11 items-center underline">

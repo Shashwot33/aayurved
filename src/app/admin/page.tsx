@@ -20,7 +20,7 @@ export default async function AdminPage() {
   return (
     <StaffShell name={access.name}>
       <h1 className="text-4xl">Clinic dashboard</h1>
-      <p className="mt-3 text-muted">Manage services, packages, articles, and guest reviews.</p>
+      <p className="mt-3 text-muted">Manage services, packages, articles, guest reviews, and certificates.</p>
 
       {therapies !== null && (
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -44,6 +44,7 @@ export default async function AdminPage() {
           <Link href="/admin/blogs" className="inline-flex min-h-11 items-center rounded-full border border-primary px-5 font-semibold text-primary">Manage blogs</Link>
           <Link href="/admin/offerings" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">Add service or package</Link>
           <Link href="/admin/reviews" className="inline-flex min-h-11 items-center rounded-full border border-primary px-5 font-semibold text-primary">Manage reviews</Link>
+          <Link href="/admin/credentials" className="inline-flex min-h-11 items-center rounded-full border border-primary px-5 font-semibold text-primary">Manage certificates</Link>
         </div>
       </div>
       {therapies?.length === 0 && <p className="mt-5 text-muted">There are no therapy records to edit.</p>}

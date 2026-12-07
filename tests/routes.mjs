@@ -45,7 +45,8 @@ export const blogSlugs = [
 
 export const published = [
   "/", "/about", "/membership", "/contact", "/reviews", "/blog",
-  "/services/therapies", "/services/packages",
+  "/services/therapies", "/services/packages", "/credentials",
+  ...["vamana", "virechana", "basti", "nasya", "raktamokshana"].map((slug) => `/services/panchakarma/${slug}`),
   ...details.map(([path]) => path),
   ...blogSlugs.map((slug) => `/blog/${slug}`),
 ];

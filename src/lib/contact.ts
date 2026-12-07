@@ -13,5 +13,6 @@ export const contact = {
   mapEmbedUrl: `https://www.google.com/maps?q=${mapCoordinates}&output=embed`,
   directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapCoordinates)}`,
   facebookUrl: "https://www.facebook.com/profile.php?id=100064152904733",
-  instagramUrl: null as string | null,
+  instagramUrl: "https://www.instagram.com/aayu.rved2026/",
+  tiktokUrl: "https://www.tiktok.com/@naturaltherapy70",
 };

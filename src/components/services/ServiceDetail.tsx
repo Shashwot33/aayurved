@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Leaf, MessageCircle } from "lucide-react";
 import type { TherapyDetail, TreatmentPackage } from "@/types/services";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
-import { packages } from "@/data/packages";
-import { therapies } from "@/data/therapies";
+import { catalogPackages, catalogTherapies } from "@/lib/catalog";
+import { relatedServices } from "@/lib/related-services";
 import ImageOrPlaceholder from "./ImageOrPlaceholder";
 
 type Service = TherapyDetail | TreatmentPackage;
@@ -20,7 +20,7 @@ function serviceHref(service: Service): string {
     : `/services/therapies/${service.slug}`;
 }
 
-export default function ServiceDetail({
+export default async function ServiceDetail({
   service,
   backHref,
   backLabel,
@@ -32,9 +32,8 @@ export default function ServiceDetail({
   const whatsappUrl = getWhatsAppUrl(
     `Namaste! I would like to get "${service.name}" at Kanchan Ayurvedic Upachar Kendra.`,
   );
-  const related = service.relatedSlugs
-    .map((slug) => [...therapies, ...packages].find((item) => item.slug === slug))
-    .filter((item): item is Service => Boolean(item));
+  const [publishedTherapies, publishedPackages] = await Promise.all([catalogTherapies(), catalogPackages()]);
+  const related = relatedServices<Service>(service, [...publishedTherapies, ...publishedPackages]);
 
   const sections = [
     ["What it is", service.whatItIs],
@@ -154,12 +153,12 @@ export default function ServiceDetail({
             </aside>
           </div>
 
-          {related.length > 0 && (
-            <section className="mt-16 border-t border-border pt-10" aria-labelledby="related-treatments">
+          <section className="mt-16 border-t border-border pt-10" aria-labelledby="related-treatments">
               <h2 id="related-treatments" className="font-heading text-3xl font-semibold text-primary">
                 Related treatments
               </h2>
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <p className="mt-3 max-w-2xl text-muted">Compare related services and ask your practitioner whether you need any preparation, follow-up, or additional care.</p>
+              {related.length > 0 && <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map((item) => (
                   <li key={item.slug}>
                     <Link
@@ -168,14 +167,17 @@ export default function ServiceDetail({
                     >
                       <span>
                         <span className="block font-heading text-xl font-semibold text-primary">{item.name}</span>
+                        {item.hook && <span className="mt-2 block text-sm text-muted">{item.hook}</span>}
                       </span>
                       <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-strong" />
                     </Link>
                   </li>
                 ))}
-              </ul>
-            </section>
-          )}
+              </ul>}
+              <Link href="/services/therapies#panchakarma" className="mt-5 inline-block text-sm font-semibold text-primary underline">
+                Explore the Panchakarma guide
+              </Link>
+          </section>
         </article>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur md:hidden">

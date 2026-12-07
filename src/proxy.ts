@@ -82,5 +82,5 @@ export async function proxy(request: NextRequest) {
 
 // The streaming upload route checks its own session and origin without proxy body buffering.
 export const config = {
-  matcher: ["/auth/:path*", "/admin/:path*", "/api/admin/((?!upload$).*)", "/uploads/reviews/:path*", "/", "/about", "/membership", "/contact", "/reviews", "/blog/:path*", "/services/:path*"],
+  matcher: ["/auth/:path*", "/admin/:path*", "/api/admin/((?!upload$).*)", "/uploads/reviews/:path*", "/", "/about", "/membership", "/contact", "/credentials", "/reviews", "/blog/:path*", "/services/:path*"],
 };

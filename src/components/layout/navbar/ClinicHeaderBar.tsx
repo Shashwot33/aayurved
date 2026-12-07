@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { MapPin, Phone } from "lucide-react";
 import { consultationHours, isClinicOpen } from "@/lib/consultation";
 import { clinicNumbers, contact } from "@/lib/contact";
+import SocialLinks from "../SocialLinks";
 
 function subscribe(update: () => void) {
   const timer = window.setInterval(update, 30_000);
@@ -38,13 +39,14 @@ export default function ClinicHeaderBar() {
             {consultationHours.map(({ days, time }) => days + " " + time).join(" · ")}
           </span>
         </div>
-        <div className="flex flex-wrap justify-center gap-x-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-3">
           {clinicNumbers.map(({ label, number }) => (
             <a key={number} href={`tel:${number}`} aria-label={`Call ${label}`}
               className="inline-flex min-h-8 items-center gap-1 font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-primary-foreground">
               <Phone aria-hidden="true" className="size-3" /> {label}
             </a>
           ))}
+          <SocialLinks />
         </div>
       </div>
     </div>
