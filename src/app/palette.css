@@ -1,14 +1,14 @@
 :root {
-  --background: #f1dfa9;
+  --background: #f2e4c7;
   --foreground: #262c1e;
-  --surface: #f8ebc9;
+  --surface: #f8edd6;
   --primary: #183622;
   --primary-foreground: #fff1d4;
-  --secondary: #ead5a1;
+  --secondary: #e9debc;
   --secondary-foreground: #37492d;
   --accent: #b89758;
   --accent-strong: #715729;
   --muted-foreground: #535744;
-  --border: #d7bf87;
+  --border: #d6c49b;
   --ring: var(--primary);
 }
