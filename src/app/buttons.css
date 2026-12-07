@@ -1,6 +1,6 @@
 :root {
   --button-fill: var(--primary);
-  --button-fill-hover: #713a2a;
+  --button-fill-hover: #254631;
   --button-ink: var(--primary-foreground);
   --button-soft-fill: var(--secondary);
   --button-soft-ink: var(--secondary-foreground);

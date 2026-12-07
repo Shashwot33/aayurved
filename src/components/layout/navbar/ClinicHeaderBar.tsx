@@ -21,8 +21,8 @@ export default function ClinicHeaderBar() {
     : open ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
 
   return (
-    <div className="border-b border-primary/20 bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 px-3 py-1 text-xs sm:px-8 lg:justify-between lg:px-10">
+    <div className="border-b border-primary/20 bg-[#36452a] text-primary-foreground">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-3 py-2 text-xs sm:px-8 lg:justify-between lg:px-10">
         <a href={contact.mapShareUrl} target="_blank" rel="noopener noreferrer"
           className="hidden items-center gap-1.5 font-semibold hover:underline xl:inline-flex">
           <MapPin aria-hidden="true" className="size-3.5" /> {contact.addressLines.slice(0,2).join(", ")}

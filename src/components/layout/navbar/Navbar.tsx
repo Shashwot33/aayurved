@@ -74,7 +74,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
           setMenuOpen(false);
         }
       }}
-      className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm"
+      className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm"
     >
       <ClinicHeaderBar />
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-8 lg:h-[4.5rem] lg:px-10">
@@ -111,7 +111,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
             rel={whatsappUrl ? "noopener noreferrer" : undefined}
             aria-label={`Contact ${contact.centreName}`}
             whileTap={reduceMotion ? undefined : { scale: PRESS_SCALE }}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-3 text-sm font-semibold text-background hover:opacity-90 sm:px-4"
+            className="hidden h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-background hover:opacity-90 sm:inline-flex"
           >
             <MessageCircle aria-hidden="true" className="h-5 w-5" />
             <span className="hidden sm:inline">
@@ -126,7 +126,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`${iconButton} lg:hidden`}
+            className={`nav-dropdown-trigger ${iconButton} lg:hidden`}
           >
             <span className="relative grid size-5 place-items-center" aria-hidden="true">
               <motion.span className="col-start-1 row-start-1" initial={false} animate={{ opacity: menuOpen ? 0 : 1 }}
@@ -141,6 +141,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
           </button>
         </div>
       </div>
+      <div aria-hidden="true" className="h-[3px] bg-linear-to-r from-accent-strong via-accent to-accent-strong" />
 
       <AnimatePresence initial={false}>
         {menuOpen && (

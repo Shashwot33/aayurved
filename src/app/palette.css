@@ -1,14 +1,14 @@
 :root {
-  --background: #f5e4cc;
-  --foreground: #382820;
-  --surface: #fbefd9;
-  --primary: #894936;
-  --primary-foreground: #fff2df;
-  --secondary: #ecd2bd;
-  --secondary-foreground: #683b2e;
-  --accent: #d0a45a;
-  --accent-strong: #785629;
-  --muted-foreground: #655043;
-  --border: #ddbea5;
+  --background: #f1dfa9;
+  --foreground: #262c1e;
+  --surface: #f8ebc9;
+  --primary: #183622;
+  --primary-foreground: #fff1d4;
+  --secondary: #ead5a1;
+  --secondary-foreground: #37492d;
+  --accent: #b89758;
+  --accent-strong: #715729;
+  --muted-foreground: #535744;
+  --border: #d7bf87;
   --ring: var(--primary);
 }
