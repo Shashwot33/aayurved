@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 The homepage lives in `src/app/page.tsx`.
 
-The site uses self-hosted Cormorant Garamond and Manrope fonts.
+The site uses self-hosted Bellefair and Albert Sans fonts.
 
 ## Learn More
 
@@ -37,8 +37,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Frontend verification
 
-Use Node.js 24. Run `npm test` for the contact and metadata unit tests. Run
-`npm run lint`, `npx tsc --noEmit --incremental false`, and `npm run build`.
+Use Node.js 24. Run `npm ci`, `npm run lint`, `npm run typecheck`, and
+`npm run build` in that order. Run `npm test`, `npm run test:admin`, and
+`npm run test:security` for the unit suites.
 
 Start the production build with `npm run start -- --hostname 127.0.0.1 --port 3128`.
 In another terminal, run `npm run test:frontend` and `npm run test:browser`.
@@ -256,8 +257,28 @@ account, verify recipient numbers in Twilio before testing. Only use private
 environment variables for credentials.
 
 During development, invitations and registered owners live in
-`.data/owner-accounts.json`. In production, apply migration 007 and set
+`.data/owner-accounts.json`. In production, apply the catalog migrations through
+012 with the repository's migration runner and set
 `DATABASE_OWNER_ACCOUNTS_URL` to a dedicated login with USAGE on the
 `catalog` schema and SELECT, INSERT, UPDATE, and DELETE on
-`catalog.owner_accounts`. Invite production owners from its own dashboard.
+`catalog.owner_accounts` and SELECT, INSERT, and UPDATE on
+`catalog.admin_sessions` and `catalog.owner_password_upgrades`, SELECT and
+INSERT on `catalog.admin_auth_events` and SELECT and INSERT on `catalog.owner_devices`.
+Set `PHONE_ENC_KEY` to 32 random bytes encoded as hex before migration 010
+so existing phone rows can be encrypted before migration 011 drops the old
+column. Configure Twilio Messaging Service and account SIDs to enable new-browser
+notices. Invite production owners from its own dashboard.
+Existing sign-ins end when migrating to server-side sessions.
 Use HTTPS and a strong recovery password in production.
+Set `PASSWORD_PEPPER` to 32 random bytes encoded as hex. To provision a
+credential, run `node --env-file-if-exists=.env.local scripts/provision-owner-password.ts`
+with the password supplied through secure redirected standard input. Transfer
+the value from the private, ignored `.data/owner-password.env` file to the
+host's `ADMIN_OWNER_PASSWORD_HASH` variable and remove the local credential file.
+When rotating the pepper, provision a new encoded password with the new pepper
+and change the session secret in the same rollout.
+Production sign-in also requires the Upstash Redis REST URL and token and
+Cloudflare Turnstile site and secret keys. The rate limiter uses the single
+`CF-Connecting-IP` header overwritten by Render's Cloudflare ingress, so
+production traffic must arrive through that ingress. Do not forward an
+unverified client-supplied IP header from another proxy.

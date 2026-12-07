@@ -14,10 +14,13 @@ export default function StaffShell({ name, children }: { name: string; children:
           <Link href="/admin/blogs" className="flex min-h-11 items-center underline">Blogs</Link>
           <Link href="/admin/offerings" className="flex min-h-11 items-center underline">Add services &amp; packages</Link>
           <Link href="/admin/reviews" className="flex min-h-11 items-center underline">Reviews</Link>
-          {catalogSource() === "database" && <Link href="/admin/audit" className="flex min-h-11 items-center underline">Audit history</Link>}
+          {(name === "Superadmin" || catalogSource() === "database") && <Link href="/admin/audit" className="flex min-h-11 items-center underline">Audit history</Link>}
           <form action="/admin/logout" method="post">
             <button type="submit" className="flex min-h-11 items-center underline">
               Sign out
+            </button>
+            <button type="submit" name="scope" value="all" className="flex min-h-11 items-center underline">
+              Sign out everywhere
             </button>
           </form>
         </nav>

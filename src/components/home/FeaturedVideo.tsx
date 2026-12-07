@@ -5,6 +5,8 @@ import ImageOrPlaceholder from "@/components/services/ImageOrPlaceholder";
 import { featuredVideoPoster } from "@/data/images";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const mp4Source = "/videos/ayurveda-home-preview.mp4";
+const webmSource = "/videos/ayurveda-home-preview.webm";
 
 function subscribeToReducedMotion(callback: () => void) {
   const media = window.matchMedia(reducedMotionQuery);
@@ -20,6 +22,7 @@ export default function FeaturedVideo() {
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [hasFrame, setHasFrame] = useState(false);
+  const [source, setSource] = useState(mp4Source);
   const reduceMotion = useSyncExternalStore(subscribeToReducedMotion, getReducedMotionSnapshot, () => false);
 
   const tryPlay = useCallback(() => {
@@ -54,7 +57,7 @@ export default function FeaturedVideo() {
       document.removeEventListener("visibilitychange", playWhenVisible);
       observer.disconnect();
     };
-  }, [reduceMotion, tryPlay]);
+  }, [reduceMotion, source, tryPlay]);
 
   return (
     <div
@@ -72,8 +75,8 @@ export default function FeaturedVideo() {
       {reduceMotion ? null : (
         <video
           ref={video}
-          src="/videos/ayurveda-home-preview.mp4"
-          poster={featuredVideoPoster}
+          src={source}
+          poster="/images/hero-massage.jpg"
           autoPlay
           muted
           loop
@@ -83,7 +86,10 @@ export default function FeaturedVideo() {
           tabIndex={-1}
           onPlaying={() => setHasFrame(true)}
           onPause={() => setHasFrame(false)}
-          onError={() => setHasFrame(false)}
+          onError={() => {
+            setHasFrame(false);
+            if (source === mp4Source) setSource(webmSource);
+          }}
           className={`absolute inset-0 h-full w-full object-cover motion-reduce:hidden ${hasFrame ? "" : "opacity-0"}`}
         />
       )}

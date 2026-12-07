@@ -7,10 +7,19 @@ export type OwnerConfig = {
   password?: string;
 };
 
+let reportedProductionPassword = false;
+
 export function ownerConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): OwnerConfig | null {
   const password = env.ADMIN_PASSWORD || undefined;
+  if (password && env.NODE_ENV === "production") {
+    if (!reportedProductionPassword) {
+      console.error("ADMIN_PASSWORD is supported only in development. Configure a hashed owner password for production.");
+      reportedProductionPassword = true;
+    }
+    return null;
+  }
   const email = password ? "owner@localhost.test" : env.ADMIN_OWNER_EMAIL?.trim().toLowerCase();
   const username = env.ADMIN_OWNER_USERNAME?.trim().toLowerCase();
   const passwordHash = env.ADMIN_OWNER_PASSWORD_HASH?.trim() ?? "";
@@ -20,7 +29,7 @@ export function ownerConfig(
   if (
     (username ? !/^[a-z0-9][a-z0-9._-]{1,63}$/.test(username) :
       !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-    (password ? Buffer.byteLength(password) > 1024 : !/^scrypt:v1:[a-f0-9]{32}:[a-f0-9]{128}$/.test(passwordHash)) ||
+    (password ? Buffer.byteLength(password) > 1024 : !/^(?:scrypt:v1:[a-f0-9]{32}:[a-f0-9]{128}|\$argon2id\$v=19\$m=\d+,t=\d+,p=\d+\$[\w+/]+\$[\w+/]+)$/.test(passwordHash)) ||
     !sessionSecret ||
     !/^[a-f0-9]{64}$/.test(sessionSecret) ||
     !baseUrl

@@ -4,8 +4,11 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { databaseOptions } from "../db/config.ts";
 import { localEditorialStore } from "../db/editorial-local.ts";
+import { revokeSessions } from "./session-store.ts";
+import { decryptPhone, encryptPhone, lookupPhone } from "./phone-encryption.ts";
 
 type Account = { id: string; slot: number; phone: string; name: string | null };
+type StoredAccount = Omit<Account, "phone"> & { phone_ciphertext: Buffer };
 const local = localEditorialStore<Account>("owner-accounts");
 let pool: pg.Pool | undefined;
 
@@ -28,16 +31,30 @@ export function normalizeOwnerPhone(input: unknown) {
   return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
 }
 
+function accountFromRow({ phone_ciphertext, ...row }: StoredAccount): Account {
+  return { ...row, phone: decryptPhone(phone_ciphertext, row.id) };
+}
+
+const accountColumns = "id, slot, phone_ciphertext, name";
+
 export async function listOwnerAccounts() {
   const db = database();
   if (!db) return local.list();
-  return (await db.query<Account>("SELECT id, slot, phone, name FROM catalog.owner_accounts ORDER BY slot")).rows;
+  return (await db.query<StoredAccount>(`SELECT ${accountColumns} FROM catalog.owner_accounts ORDER BY slot`)).rows.map(accountFromRow);
 }
 
 export async function findOwnerAccount(id: string) {
   const db = database();
   if (!db) return (await local.list()).find((row) => row.id === id) ?? null;
-  return (await db.query<Account>("SELECT id, slot, phone, name FROM catalog.owner_accounts WHERE id=$1", [id])).rows[0] ?? null;
+  const { rows: [row] } = await db.query<StoredAccount>(`SELECT ${accountColumns} FROM catalog.owner_accounts WHERE id=$1`, [id]);
+  return row ? accountFromRow(row) : null;
+}
+
+export async function findOwnerByPhone(phone: string) {
+  const db = database();
+  if (!db) return (await local.list()).find((row) => row.phone === phone) ?? null;
+  const { rows: [row] } = await db.query<StoredAccount>(`SELECT ${accountColumns} FROM catalog.owner_accounts WHERE phone_lookup=$1`, [lookupPhone(phone)]);
+  return row ? accountFromRow(row) : null;
 }
 
 export async function inviteOwner(phone: string) {
@@ -50,8 +67,10 @@ export async function inviteOwner(phone: string) {
     rows.push({ id, slot, phone, name: null });
     return true;
   });
+  const encrypted = encryptPhone(phone, id);
+  const lookup = lookupPhone(phone);
   for (const slot of [1, 2]) {
-    const { rowCount } = await db.query("INSERT INTO catalog.owner_accounts (id, slot, phone) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", [id, slot, phone]);
+    const { rowCount } = await db.query("INSERT INTO catalog.owner_accounts (id, slot, phone_ciphertext, phone_lookup) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING", [id, slot, encrypted, lookup]);
     if (rowCount) return true;
   }
   return false;
@@ -72,9 +91,13 @@ export async function registerOwner(id: string, name: string) {
 
 export async function removeOwner(id: string) {
   const db = database();
-  if (!db) return local.change((rows) => {
-    const index = rows.findIndex((row) => row.id === id);
-    if (index >= 0) rows.splice(index, 1);
-  });
+  if (!db) {
+    await local.change((rows) => {
+      const index = rows.findIndex((row) => row.id === id);
+      if (index >= 0) rows.splice(index, 1);
+    });
+    await revokeSessions({ accountId: id });
+    return;
+  }
   await db.query("DELETE FROM catalog.owner_accounts WHERE id=$1", [id]);
 }

@@ -5,6 +5,7 @@ import { packages } from "../src/data/packages.ts";
 import { featuredTherapies, therapies, therapyCategories } from "../src/data/therapies.ts";
 import type { TherapyDetail } from "../src/types/services.ts";
 import { parseCatalogPrice } from "../src/lib/db/price.ts";
+import { encryptPhone, lookupPhone } from "../src/lib/admin/phone-encryption.ts";
 
 const migrationsDirectory = new URL("../db/migrations/", import.meta.url);
 
@@ -54,6 +55,15 @@ export async function migrateCatalog(client: Client): Promise<void> {
     for (const filename of filenames.slice(rows.length)) {
       const sql = await readMigration(filename);
       await client.query(sql);
+      if (filename === "010_encrypt_owner_phones.sql") {
+        const { rows: phones } = await client.query<{ id: string; phone: string }>(
+          "SELECT id, phone FROM catalog.owner_accounts WHERE phone_ciphertext IS NULL FOR UPDATE",
+        );
+        for (const { id, phone } of phones) {
+          await client.query("UPDATE catalog.owner_accounts SET phone_ciphertext=$2, phone_lookup=$3 WHERE id=$1",
+            [id, encryptPhone(phone, id), lookupPhone(phone)]);
+        }
+      }
       await client.query("INSERT INTO catalog.schema_migrations (filename, checksum) VALUES ($1, $2)", [
         filename, hash(sql),
       ]);

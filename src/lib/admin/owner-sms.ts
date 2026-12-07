@@ -43,3 +43,25 @@ export async function checkOwnerCode(verification: string, phone: string, code: 
   const result = await verifyRequest("VerificationCheck", { VerificationSid: verification, Code: code });
   return result?.status === "approved" && result.to === phone;
 }
+
+export async function sendOwnerDeviceNotice(phone: string) {
+  const settings = config();
+  const account = process.env.TWILIO_ACCOUNT_SID;
+  const service = process.env.TWILIO_MESSAGING_SERVICE_SID;
+  if (!settings || !account || !/^AC[a-f\d]{32}$/i.test(account) || !service || !/^MG[a-f\d]{32}$/i.test(service)) {
+    return false;
+  }
+  try {
+    const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${account}/Messages.json`, {
+      method: "POST", cache: "no-store", signal: AbortSignal.timeout(5000),
+      headers: { Authorization: "Basic " + Buffer.from(settings.key + ":" + settings.secret).toString("base64") },
+      body: new URLSearchParams({
+        To: phone, MessagingServiceSid: service,
+        Body: "Kanchan admin: Your owner account signed in from a new browser. Contact the clinic if this was unexpected.",
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

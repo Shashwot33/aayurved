@@ -4,6 +4,7 @@ import { auditCursor, listCatalogHistory } from "@/lib/admin/audit";
 import { getStaffAccess } from "@/lib/admin/auth";
 import { formatCatalogPrice } from "@/lib/db/price";
 import StaffShell from "../StaffShell";
+import { recentAuthEvents } from "@/lib/admin/session-store";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +36,21 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const cursor = auditCursor(before);
   if (before !== undefined && !cursor) notFound();
 
-  const history = await listCatalogHistory(access, cursor ?? undefined).catch(() => null);
+  const [history, authEvents] = await Promise.all([
+    listCatalogHistory(access, cursor ?? undefined).catch(() => null),
+    access.subject === "owner" && !cursor ? recentAuthEvents().catch(() => null) : Promise.resolve(null),
+  ]);
   return (
     <StaffShell name={access.name}>
       <h1 className="text-4xl">Audit history</h1>
+      {authEvents && <section className="mt-5 rounded-lg border border-border bg-surface p-4" aria-labelledby="auth-audit-heading">
+        <h2 id="auth-audit-heading" className="text-2xl">Sign-in activity</h2>
+        {authEvents.length ? <ul className="mt-3 space-y-2 text-sm">
+          {authEvents.map(({ id, event, recorded_at }) => <li key={id}>
+            {event} · <time dateTime={recorded_at.toISOString()}>{recorded_at.toISOString().slice(0, 19).replace("T", " ")} UTC</time>
+          </li>)}
+        </ul> : <p className="mt-2 text-sm text-muted">No sign-in activity recorded.</p>}
+      </section>}
       <p className="mt-3 text-muted">Recorded therapy and package changes, newest event IDs first. Times are in UTC.</p>
       {!history && <p role="alert" className="mt-5">Audit history is temporarily unavailable.</p>}
       {history && history.events.length === 0 && <p className="mt-5 text-muted">No audit events on this page.</p>}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { brandName, homeDescription, homeTitle } from "@/lib/site-metadata";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -18,7 +19,8 @@ export const metadata: Metadata = {
   description: homeDescription,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
   return (
     <html lang="en" className={`h-full antialiased ${fontClassName}`}>
       <body className="flex min-h-full flex-col">

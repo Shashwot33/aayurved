@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ownerConfig } from "@/lib/admin/owner-config";
 import { loginOwner } from "./actions";
+import Turnstile from "./Turnstile";
 
 export const metadata: Metadata = {
   title: "Superadmin Login | Kanchan Clinic",
@@ -28,7 +29,7 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
         <form action={loginOwner} className="grid gap-5">
           {!configuration && <p role="status" className="text-sm text-muted">Set the owner credentials in the server environment to enable sign-in.</p>}
           {error === "origin" && configuration && <p role="alert">Open <a className="underline" href={configuration.origin + "/admin/login"}>the configured sign-in address</a> and try again.</p>}
-          {error && error !== "origin" && <p role="alert">{error === "limited" ? "Too many attempts. Try again in 15 minutes." : "Sign-in failed. Check your credentials."}</p>}
+          {error && error !== "origin" && <p role="alert">{error === "unavailable" ? "Sign-in is temporarily unavailable." : "Sign-in failed. Check your credentials."}</p>}
           <label className="grid gap-2 text-sm font-semibold">
             Username
             <input
@@ -54,6 +55,7 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
             />
           </label>
 
+          {error === "challenge" && <Turnstile action="admin-password" />}
           <button
             type="submit"
             disabled={!configuration}

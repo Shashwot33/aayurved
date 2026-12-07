@@ -3,27 +3,30 @@ import "server-only";
 import { ownerSmsEnabled } from "./owner-sms";
 
 import { findOwnerAccount } from "./owner-accounts";
-import { readPhoneSession } from "./phone-tokens";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { NextRequest } from "next/server";
 import { ownerConfig } from "./owner-config.ts";
-import { resolveOwnerAccess } from "./owner-access.ts";
-
-const COOKIE_NAME = "__Host-owner-session";
+import { sessionCookie } from "./session-record";
+import { readSession } from "./session-store";
 
 export async function getOwnerAccess(request?: NextRequest) {
   const config = ownerConfig();
+  if (!config) return { status: "unavailable" as const };
 
   const token = request
-    ? request.cookies.get(COOKIE_NAME)?.value
-    : (await cookies()).get(COOKIE_NAME)?.value;
+    ? request.cookies.get(sessionCookie)?.value
+    : (await cookies()).get(sessionCookie)?.value;
 
-  const recovery = await resolveOwnerAccess(config, token);
-  if (recovery.status === "authorized") return { ...recovery, name: "Superadmin" };
-  if (!config || !token || !ownerSmsEnabled()) return recovery;
-  const id = await readPhoneSession(config.sessionSecret, token);
-  if (!id) return recovery;
-  const account = await findOwnerAccount(id).catch(() => null);
+  if (!token) return { status: "anonymous" as const };
+  const requestHeaders = request?.headers ?? await headers();
+  const touch = !request && !requestHeaders.has("next-router-prefetch") &&
+    !requestHeaders.has("next-router-segment-prefetch") && requestHeaders.get("purpose") !== "prefetch" &&
+    requestHeaders.get("sec-purpose") !== "prefetch";
+  const session = await readSession(config, token, requestHeaders.get("user-agent") ?? "", touch).catch(() => null);
+  if (!session) return { status: "anonymous" as const };
+  if (!session.account_id) return { status: "authorized" as const, subject: "owner", name: "Superadmin", origin: config.origin };
+  if (!ownerSmsEnabled()) return { status: "anonymous" as const };
+  const account = await findOwnerAccount(session.account_id).catch(() => null);
   if (!account?.name) return { status: "anonymous" as const };
   return { status: "authorized" as const, subject: account.id, name: account.name, origin: config.origin };
 }

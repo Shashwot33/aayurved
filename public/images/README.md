@@ -2,33 +2,23 @@
 
 Drop client-supplied photos into these paths. `.jpg`, `.webp`, and `.png` are
 accepted; update the matching `image` value in `src/data/therapies.ts` or
-`src/data/packages.ts` if the extension changes. Missing photos use the
-site's existing gradient-and-icon placeholder.
+`src/data/packages.ts` when a filename changes. Missing photos fall back to
+the existing treatment-room image.
 
 ## Site images
 
-- `hero-home.jpg` — homepage background
-- `reviews-banner.jpg` — reviews page banner
-- `blog-default.jpg` — default article cover
+- `editorial/membership.webp` — homepage hero photo
+- `featured-video-poster.jpg` — homepage video poster
+- `editorial/reviews.webp` — reviews page banner
+- `editorial/journal.webp` — default article cover
 
 ## Therapy images
 
 Place therapy photos in `therapies/`:
 
-- `ayurvedic-massage.jpg`
-- `ayurvedic-massage-herbal-steam.jpg`
-- `potli-massage-therapy.jpg`
-- `ayurvedic-facial.jpg`
-- `acupuncture.jpg`
-- `detox-foot-spa.jpg`
-- `ayurvedic-massage-with-therapy-cupping-tens.jpg`
-- `single-herbal-steam.jpg`
-- `sauna-steam-single.jpg`
-- `sauna-steam-group.jpg`
-- `head-massage-shiro-dhara.jpg`
-- `basti-tens-cupping-whole-body-steam.jpg`
-- `leech-therapy.jpg`
-- `kothi-musa-khil.jpg`
+The catalog points at the `*-hd.webp` files. Keep portrait framing and use
+responsive images sized for the detail page. Run `npm run test:assets` after
+replacing images.
 
 ## Package images
 

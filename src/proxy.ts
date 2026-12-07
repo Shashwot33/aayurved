@@ -1,12 +1,12 @@
 import { publicDestination } from "@/lib/admin/leave";
 import { NextResponse, type NextRequest } from "next/server";
 import { getOwnerAccess } from "@/lib/admin/owner-auth";
+import { contentSecurityPolicy } from "@/lib/security-headers";
 
 const privateHeaders = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex",
   "X-Frame-Options": "DENY",
-  "Referrer-Policy": "same-origin",
 };
 
 function blocked(status: number) {
@@ -15,6 +15,17 @@ function blocked(status: number) {
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development", process.env.STORAGE_PUBLIC_BASE_URL);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("Content-Security-Policy", csp);
+  requestHeaders.set("x-nonce", nonce);
+  function forward(headers?: Record<string, string>) {
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+      headers: { ...headers, "Content-Security-Policy": csp },
+    });
+  }
 
   if (!path.startsWith("/uploads/reviews") && publicDestination(path)) {
     if (request.method === "GET" && request.headers.get("sec-fetch-mode") === "navigate" &&
@@ -23,7 +34,7 @@ export async function proxy(request: NextRequest) {
       confirmation.searchParams.set("next", path + request.nextUrl.search);
       return NextResponse.redirect(confirmation, { headers: { "Cache-Control": "private, no-store" } });
     }
-    return NextResponse.next();
+    return forward();
   }
 
   if (path.startsWith("/uploads/reviews")) return blocked(404);
@@ -35,21 +46,19 @@ export async function proxy(request: NextRequest) {
     const access = await getOwnerAccess(request);
     if (access.status !== "authorized") return blocked(404);
     if (request.headers.get("origin") !== access.origin) return blocked(403);
-    return NextResponse.next({ headers: privateHeaders });
+    return forward(privateHeaders);
   }
 
   if (path === "/admin/login" || path === "/admin/login/phone") {
     if (request.method !== "GET" && request.method !== "POST") {
       return blocked(405);
     }
-    return NextResponse.next({ headers: privateHeaders });
+    return forward(privateHeaders);
   }
 
   if (path === "/admin/logout") {
     if (request.method !== "POST") return blocked(405);
-    return NextResponse.next({
-      headers: { "Cache-Control": "no-store" },
-    });
+    return forward({ "Cache-Control": "no-store" });
   }
 
   if (path === "/admin" || path.startsWith("/admin/")) {
@@ -65,10 +74,10 @@ export async function proxy(request: NextRequest) {
     if (path === "/admin/accounts" && access.subject !== "owner") return blocked(404);
     if (request.method === "POST" && request.headers.get("origin") !== access.origin) return blocked(403);
 
-    return NextResponse.next({ headers: privateHeaders });
+    return forward(privateHeaders);
   }
 
-  return blocked(404);
+  return forward();
 }
 
 // The streaming upload route checks its own session and origin without proxy body buffering.

@@ -6,7 +6,7 @@ import { consultationHours, isClinicOpen } from "@/lib/consultation";
 import { clinicNumbers, contact } from "@/lib/contact";
 
 function subscribe(update: () => void) {
-  const timer = window.setInterval(update, 1000);
+  const timer = window.setInterval(update, 30_000);
   return () => window.clearInterval(timer);
 }
 

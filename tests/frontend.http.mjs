@@ -3,6 +3,42 @@ import { test } from "node:test";
 import { baseURL, details, packages, published, therapies } from "./routes.mjs";
 
 const request = (path) => fetch(new URL(path, baseURL), { signal: AbortSignal.timeout(15000) });
+
+test("the existing video poster URL serves the optimized poster and the WebM fallback is available", async () => {
+  const html = await (await request("/")).text();
+  assert.match(html, /<video\b[^>]+poster="\/images\/hero-massage\.jpg"/);
+  const [alias, poster, fallback] = await Promise.all([
+    request("/images/hero-massage.jpg"), request("/images/featured-video-poster.jpg"),
+    request("/videos/ayurveda-home-preview.webm"),
+  ]);
+  assert.equal(alias.status, 200);
+  assert.equal(poster.status, 200);
+  assert.deepEqual(await alias.arrayBuffer(), await poster.arrayBuffer());
+  assert.equal(fallback.status, 200);
+  assert.match(fallback.headers.get("content-type") ?? "", /video\/webm/);
+});
+
+test("public and admin responses have independent CSP nonces and security headers", async () => {
+  const nonces = [];
+  for (const path of ["/", "/admin/login"]) {
+    const response = await request(path);
+    const csp = response.headers.get("content-security-policy") ?? "";
+    const scripts = csp.split(";").find((directive) => directive.trim().startsWith("script-src")) ?? "";
+    const nonce = scripts.match(/'nonce-([^']+)'/)?.[1];
+    assert.ok(nonce, path);
+    assert.doesNotMatch(scripts, /unsafe-inline/, path);
+    assert.match(csp, /frame-ancestors 'none'/, path);
+    assert.match(await response.text(), new RegExp("nonce=\"" + nonce.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\""), path);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    assert.match(response.headers.get("strict-transport-security") ?? "", /max-age=63072000; includeSubDomains; preload/);
+    assert.match(response.headers.get("permissions-policy") ?? "", /camera=\(\)/);
+    assert.equal(response.headers.get("cross-origin-opener-policy"), "same-origin");
+    assert.equal(response.headers.get("x-powered-by"), null);
+    nonces.push(nonce);
+  }
+  assert.notEqual(...nonces);
+});
 const body = (html) => html.split("</main>")[0].split('<main id="main-content"')[1];
 const prices = (html) => [...html.matchAll(/Rs\. ([\d,]+)/g)].map((match) => match[1]);
 const detailLinks = (html, catalog) =>

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { EncryptJWT, SignJWT, jwtDecrypt, jwtVerify } from "jose";
+import { EncryptJWT, jwtDecrypt } from "jose";
 
 function key(secret: string) {
   return Buffer.from(secret, "hex");
@@ -27,21 +27,4 @@ export async function readPhoneChallenge(secret: string, token: string | undefin
     // Invalid or expired challenge.
   }
   return null;
-}
-
-export async function signPhoneSession(secret: string, id: string) {
-  return new SignJWT({}).setProtectedHeader({ alg: "HS256" })
-    .setAudience("kanchan-phone-owner").setSubject(id).setExpirationTime("1h").sign(key(secret));
-}
-
-export async function readPhoneSession(secret: string, token: string | undefined) {
-  if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, key(secret), {
-      algorithms: ["HS256"], audience: "kanchan-phone-owner",
-    });
-    return payload.sub && /^[a-f0-9-]{36}$/.test(payload.sub) ? payload.sub : null;
-  } catch {
-    return null;
-  }
 }

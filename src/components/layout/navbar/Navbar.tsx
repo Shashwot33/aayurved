@@ -157,9 +157,10 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
         >
           <ul className="mx-auto flex max-w-7xl flex-col">
             {mobileLinks.map((item, index) => {
-              const NavAnchor = item.href === homeHref ? motion.a : MotionLink;
+              const isHome = item.href === homeHref;
+              const NavAnchor = isHome ? motion.a : MotionLink;
               const active =
-                item.href === homeHref
+                isHome
                   ? pathname === "/"
                   : pathname === item.href ||
                     pathname.startsWith(`${item.href}/`);
@@ -179,8 +180,15 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
                   )}
                   <NavAnchor
                     ref={index === 0 ? firstLinkRef : undefined}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
+                    href={isHome ? "/" : item.href}
+                    onClick={(event) => {
+                      setMenuOpen(false);
+                      if (isHome && pathname === "/" && event.button === 0 &&
+                          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault();
+                        window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+                      }
+                    }}
                     aria-current={active ? "page" : undefined}
                     whileTap={reduceMotion ? undefined : { scale: PRESS_SCALE }}
                     className="block rounded-sm py-4 font-body text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

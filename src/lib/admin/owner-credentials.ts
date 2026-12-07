@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { OwnerConfig } from "./owner-config.ts";
 import { verifyAdminPassword } from "./password.ts";
+import { usablePepper, verifyArgonPassword } from "./argon-password.ts";
 
 export async function verifyOwnerCredentials(
   config: OwnerConfig | null,
@@ -22,7 +23,11 @@ export async function verifyOwnerCredentials(
   if (config.password) {
     return timingSafeEqual(digest(password), digest(config.password)) && identityMatches;
   }
-  const passwordMatches = await verifyAdminPassword(password, config.passwordHash);
+  const candidate = identityMatches ? password : "dummy-password-for-unrecognized-owner";
+  const pepper = usablePepper();
+  const passwordMatches = config.passwordHash.startsWith("$argon2id$")
+    ? pepper !== null && await verifyArgonPassword(candidate, config.passwordHash, pepper)
+    : await verifyAdminPassword(candidate, config.passwordHash);
 
   return identityMatches && passwordMatches;
 }
