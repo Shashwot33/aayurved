@@ -16,7 +16,7 @@ function clinicSnapshot() {
 
 export default function ClinicHeaderBar() {
   const open = useSyncExternalStore(subscribe, clinicSnapshot, () => null);
-  const statusStyle = open === null ? "bg-secondary text-primary" : open ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
+  const statusStyle = open === false ? "bg-red-100 text-red-800" : "bg-secondary text-secondary-foreground";
 
   return (
     <div className="border-b border-primary/20 bg-primary text-primary-foreground">

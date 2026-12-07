@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { clinicNumbers, contact } from "@/lib/contact";
 import SocialIcon from "./SocialIcon";
+import { homeHref } from "./navbar/navData";
 
 const links = [
-  { label: "Home", href: "/" },
+  { label: "Home", href: homeHref },
   { label: "Treatments & Therapies", href: "/services/therapies" },
   { label: "Treatment Plans & Combinations", href: "/services/packages" },
   { label: "Reviews", href: "/reviews" },
@@ -22,8 +23,8 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-6 pb-8 pt-16 sm:px-8 sm:pt-20 lg:px-10">
         <div className="grid gap-12 border-b border-background/20 pb-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-16">
           <div>
-            <Link
-              href="/"
+            <a
+              href={homeHref}
               aria-label="Kanchan Ayurvedic Upachar Kendra, home"
               className={`inline-flex items-start gap-3 rounded-sm ${focusRing}`}
             >
@@ -42,7 +43,7 @@ export default function Footer() {
                   Ayurvedic Upachar Kendra
                 </span>
               </span>
-            </Link>
+            </a>
 
             <p className="mt-6 max-w-sm font-body text-sm leading-relaxed text-background/80">
               Explore Ayurvedic treatments and wellness offerings at our centre
@@ -60,16 +61,19 @@ export default function Footer() {
             </h2>
             <nav aria-label="Footer navigation" className="mt-6">
               <ul className="space-y-4">
-                {links.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className={`rounded-sm font-body text-sm text-background/85 transition-colors hover:text-background ${focusRing}`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                {links.map((item) => {
+                  const FooterAnchor = item.href === homeHref ? "a" : Link;
+                  return (
+                    <li key={item.href}>
+                      <FooterAnchor
+                        href={item.href}
+                        className={`rounded-sm font-body text-sm text-background/85 transition-colors hover:text-background ${focusRing}`}
+                      >
+                        {item.label}
+                      </FooterAnchor>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           </div>

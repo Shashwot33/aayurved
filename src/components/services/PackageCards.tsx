@@ -61,7 +61,7 @@ export default function PackageCards({ context, packages }: { context: "home" | 
                   </div>
                 </dl>
 
-                <span className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-3 font-body text-sm font-semibold text-background transition-opacity group-hover:opacity-90">
+                <span className="button-face mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-3 font-body text-sm font-semibold transition-colors">
                   View details
                   <ArrowRight
                     aria-hidden="true"

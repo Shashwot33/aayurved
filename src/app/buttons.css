@@ -1,0 +1,42 @@
+:root {
+  --button-fill: var(--primary);
+  --button-fill-hover: #713a2a;
+  --button-ink: var(--primary-foreground);
+  --button-soft-fill: var(--secondary);
+  --button-soft-ink: var(--secondary-foreground);
+}
+
+/* Keep button hues and selected states consistent across the site. */
+:is(button:not(:where(.review-video-trigger, .nav-dropdown-trigger)), a.rounded-full:not(:where(nav *)), .vb-btn, .button-face, a[aria-current="page"].bg-primary:where(nav *)) {
+  background-color: var(--button-fill);
+  border-color: var(--button-fill-hover);
+  color: var(--button-ink);
+}
+
+:is(button[role="tab"], button[aria-expanded]):not([aria-selected="true"], [aria-expanded="true"], :where(.nav-dropdown-trigger)) {
+  background-color: var(--button-soft-fill);
+  color: var(--button-soft-ink);
+}
+
+:is(button:not(:where(.review-video-trigger, .nav-dropdown-trigger)), a.rounded-full:not(:where(nav *)), .vb-btn, .button-face, a[aria-current="page"].bg-primary:where(nav *)):focus-visible {
+  outline-color: var(--primary);
+}
+
+.bg-primary :is(button, a):focus-visible,
+.vb-about .vb-btn:focus-visible {
+  outline-color: var(--accent);
+}
+
+@media (hover: hover) {
+  :is(button:not(:where(.review-video-trigger, .nav-dropdown-trigger, :disabled)), a.rounded-full:not(:where(nav *)), .vb-btn, a[aria-current="page"].bg-primary:where(nav *)):hover,
+  :is(a, button):hover .button-face {
+    background-color: var(--button-fill-hover);
+    color: var(--button-ink);
+  }
+}
+
+input[type="file"]::file-selector-button {
+  background-color: var(--button-fill);
+  border-color: var(--button-fill-hover);
+  color: var(--button-ink);
+}

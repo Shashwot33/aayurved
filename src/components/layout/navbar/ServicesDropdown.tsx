@@ -24,7 +24,7 @@ type PanelProps = {
 };
 
 const triggerBase =
-  "relative inline-flex items-center gap-1.5 rounded-sm px-1 py-2 font-body text-sm font-medium tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+  "nav-dropdown-trigger relative inline-flex items-center gap-1.5 rounded-sm px-1 py-2 font-body text-sm font-medium tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 const linkClass =
   "block rounded-sm px-4 py-2.5 font-body text-sm text-foreground transition-colors hover:bg-background hover:text-primary focus-visible:bg-background focus-visible:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
@@ -52,7 +52,7 @@ function DropdownPanel({
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
       transition={{ duration, ease: EASE }}
-      className="absolute left-1/2 top-full z-50 mt-3 w-[min(48rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-border bg-surface p-4 shadow-sm"
+      className="absolute left-1/2 top-full z-50 mt-3 w-[min(48rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-border bg-surface p-4"
     >
       {(() => {
         const groups = items.reduce<{ label: string; links: NavLink[] }[]>((result, item) => {

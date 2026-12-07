@@ -8,6 +8,7 @@
 .vb-chip {
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: 44px;
   padding-inline: clamp(0.75rem, 1.6vw, 1.4rem);
   border: 1px solid var(--border);
@@ -16,12 +17,64 @@
   color: var(--primary);
   font-size: 0.875rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.vb-chip:is(:hover, :focus-visible) {
+.vb-chip:is([aria-expanded="true"], :focus-visible) {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+.vb-chip > svg,
+.vb-chip-preview svg { flex: none; }
+
+.vb-chip-preview:not([hidden]) {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--background);
+  color: var(--primary);
+}
+
+.vb-chip-preview-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.vb-chip-full-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-heading-stack);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.65rem);
+  line-height: 1.2;
+}
+
+.vb-chip-details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.vb-chip-details-link:is(:hover, :focus-visible) { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vb-chip-preview-content { animation: vb-preview-in 220ms var(--ease-calm) both; }
+  .vb-chip, .vb-btn, .vb-tile { transition: transform 220ms var(--ease-calm), background-color 220ms, color 220ms; }
+  .vb-chip:active, .vb-btn:active, .vb-tile:active { transform: scale(0.97); }
+}
+
+@keyframes vb-preview-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .vb-bento {
@@ -96,8 +149,6 @@
   font-weight: 700;
 }
 
-.vb-btn-gold { background: var(--accent); color: var(--foreground); }
-.vb-btn-dark { background: var(--primary); color: var(--primary-foreground); }
 .vb-btn:is(:hover, :focus-visible) { text-decoration: underline; }
 .vb-about a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -122,6 +173,6 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .vb-card, .vb-chip, .vb-arrow { transition: transform 300ms var(--ease-calm), box-shadow 300ms var(--ease-calm), background-color 220ms, color 220ms; }
   .vb-card:hover { transform: translateY(-3px); box-shadow: 0 16px 28px -22px var(--primary); }
-  .vb-chip:hover { transform: translateY(-2px); }
+  .vb-chip:hover:not(:active) { transform: translateY(-2px); }
   .vb-tile:hover .vb-arrow { transform: rotate(-12deg); }
 }

@@ -4,7 +4,9 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer";
 import { primaryNav } from "@/components/layout/navbar/navData";
 import "./globals.css";
+import "./palette.css";
 import "./typography.css";
+import "./buttons.css";
 import MotionProvider from "@/components/motion/MotionProvider";
 import { fontClassName } from "@/lib/fonts";
 

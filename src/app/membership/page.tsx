@@ -80,7 +80,7 @@ export default function MembershipPage() {
 
               <div className="mt-9 flex flex-wrap gap-4">
                 <Link
-                  href="/#contact"
+                  href="/contact"
                   className={`inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-primary px-7 font-body text-sm font-semibold text-background transition-opacity hover:opacity-90 ${focusRing}`}
                 >
                   <MessageCircle aria-hidden="true" className="h-5 w-5" />

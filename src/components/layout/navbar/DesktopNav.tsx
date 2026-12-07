@@ -5,11 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import ServicesDropdown from "./ServicesDropdown";
-import type { NavDropdown, NavItem, NavLink } from "./navData";
+import { homeHref, type NavDropdown, type NavItem, type NavLink } from "./navData";
 
-// Active-state rules: "/" matches exactly; other links match their own path or any child path.
-// Hash links such as "/#reviews" are never treated as active routes.
+// Home matches only the landing page. Other section links do not mark a route active.
 function isActive(pathname: string, href: string): boolean {
+  if (href === homeHref) return pathname === "/";
   if (href.includes("#")) return false;
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -32,8 +32,9 @@ const MotionLink = motion.create(Link);
 function DesktopLink({ item, pathname }: { item: NavLink; pathname: string }) {
   const active = isActive(pathname, item.href);
   const reduceMotion = useReducedMotion() ?? false;
+  const NavAnchor = item.href === homeHref ? motion.a : MotionLink;
   return (
-    <MotionLink
+    <NavAnchor
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={item.ariaLabel}
@@ -44,7 +45,7 @@ function DesktopLink({ item, pathname }: { item: NavLink; pathname: string }) {
       {active && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "active-nav-underline"}
         transition={{ duration: reduceMotion ? 0 : DURATION.underline, ease: EASE }}
         className="absolute inset-x-2 -bottom-1 h-0.5 bg-accent" />}
-    </MotionLink>
+    </NavAnchor>
   );
 }
 

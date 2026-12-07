@@ -76,7 +76,7 @@ function TherapyCard({
             {therapy.hook ?? therapy.shortDescription}
           </p>
         </div>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary/20 transition-colors group-hover:bg-primary group-hover:text-background">
+        <span className="button-face flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors">
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </span>
       </div>

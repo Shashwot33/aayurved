@@ -6,20 +6,9 @@ import Reveal from "@/components/motion/Reveal";
 import ImageOrPlaceholder from "@/components/services/ImageOrPlaceholder";
 import { contact } from "@/lib/contact";
 import type { TherapyDetail } from "@/types/services";
-
-const chips = [
-  { slug: "ayurvedic-massage", label: "Ayurvedic Massage" },
-  { slug: "head-massage-shiro-dhara", label: "Shirodhara" },
-  { slug: "potli-massage-therapy", label: "Potli Massage" },
-  { slug: "ayurvedic-massage-with-therapy-cupping-tens", label: "Massage & Cupping" },
-  { slug: "acupuncture", label: "Acupuncture" },
-  { slug: "basti-tens-cupping-whole-body-steam", label: "Basti Combination" },
-  { slug: "single-herbal-steam", label: "Herbal Steam" },
-  { slug: "sauna-steam-single", label: "Sauna & Steam" },
-];
+import ServiceChips from "./ServiceChips";
 
 export default function VisitBento({ therapies }: { therapies: readonly TherapyDetail[] }) {
-  const published = new Set(therapies.map(({ slug }) => slug));
   const featured = therapies.find(({ slug }) => slug === "basti-tens-cupping-whole-body-steam");
 
   return (
@@ -29,13 +18,7 @@ export default function VisitBento({ therapies }: { therapies: readonly TherapyD
           Our Services
         </h2>
         <Reveal>
-          <ul className="vb-chips">
-            {chips.filter(({ slug }) => published.has(slug)).map(({ slug, label }) => (
-              <li key={slug}>
-                <Link href={`/services/therapies/${slug}`} className="vb-chip">{label}</Link>
-              </li>
-            ))}
-          </ul>
+          <ServiceChips services={therapies.map(({ slug, name, catalogName }) => ({ slug, name: catalogName ?? name }))} />
         </Reveal>
         <div className={`vb-bento${featured ? " vb-bento-featured" : ""}`}>
           <Reveal index={1}>
@@ -49,7 +32,7 @@ export default function VisitBento({ therapies }: { therapies: readonly TherapyD
               <div className="vb-content">
                 <h3 className="vb-h">About Kanchan Ayurveda</h3>
                 <p>An Ayurvedic wellness centre in {contact.addressLines.join(", ")}, offering traditional massage, herbal steam and treatment packages.</p>
-                <Link href="/about" className="vb-btn vb-btn-gold">
+                <Link href="/about" className="vb-btn">
                   About our centre <ArrowRight aria-hidden="true" size={16} />
                 </Link>
               </div>
@@ -61,7 +44,7 @@ export default function VisitBento({ therapies }: { therapies: readonly TherapyD
                 <CalendarDays aria-hidden="true" size={36} strokeWidth={1.5} className="text-primary" />
                 <h3 className="vb-h">Plan Your Visit</h3>
                 <p>Check doctor consultation hours, get directions and ask the centre about appointments.</p>
-                <Link href="/contact" className="vb-btn vb-btn-dark">
+                <Link href="/contact" className="vb-btn">
                   Contact the centre <ArrowRight aria-hidden="true" size={16} />
                 </Link>
               </div>

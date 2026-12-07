@@ -18,6 +18,8 @@ export type NavDropdown = {
 
 export type NavItem = NavLink | NavDropdown;
 
+export const homeHref = "/#top";
+
 const treatmentItems: NavLink[] = [
   { type: "link", label: "All treatments", href: "/services/therapies", group: "Overview" },
   { type: "link", label: "Treatment plans & combinations", href: "/services/packages", group: "Overview" },
@@ -52,7 +54,7 @@ export const moreDropdown: NavDropdown = {
 };
 
 export const primaryNav: readonly NavItem[] = [
-  { type: "link", label: "Home", href: "/" },
+  { type: "link", label: "Home", href: homeHref },
   servicesDropdown,
   { type: "link", label: "Membership", href: "/membership" },
   { type: "link", label: "About Us", href: "/about" },

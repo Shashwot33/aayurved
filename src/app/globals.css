@@ -7,27 +7,6 @@
 :root {
   color-scheme: light;
 
-  /* Brand palette */
-  --forest: #0c3824;
-  --ivory: #f6ead7;
-  --gold: #e6bd55;
-  --sage: #e7edcb;
-  --charcoal: #253129;
-
-  /* Semantic roles */
-  --background: var(--ivory);
-  --foreground: var(--charcoal);
-  --surface: #fcf3e3; /* cards, raised panels */
-  --primary: var(--forest);
-  --primary-foreground: var(--ivory);
-  --secondary: var(--sage);
-  --secondary-foreground: var(--forest);
-  --accent: var(--gold); /* decorative: rules, icons, large display */
-  --accent-strong: #735623; /* gold for text on ivory (5.5:1) */
-  --muted-foreground: #4f5c49; /* secondary text on ivory (6:1) */
-  --border: #ded2bd;
-  --ring: var(--forest);
-
   /* Font stacks. Fontsource registers these family names via layout.tsx */
   --font-heading-stack: var(--active-heading-font), "Tiro Devanagari Hindi", Georgia, serif;
   --font-body-stack: var(--active-body-font), "Noto Sans Devanagari", system-ui, sans-serif;
@@ -134,7 +113,7 @@
     color: var(--primary);
   }
 
-  /* Focus: keyboard users only, clearly visible on ivory, sage and green */
+  /* Keep keyboard focus visible on light and dark surfaces. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
@@ -143,7 +122,7 @@
 
   .bg-primary :focus-visible,
   .bg-primary:focus-visible {
-    outline-color: var(--ivory);
+    outline-color: var(--primary-foreground);
   }
 
   :focus:not(:focus-visible) {

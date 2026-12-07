@@ -81,7 +81,7 @@ export default function AboutPage() {
               </Link>
 
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-primary/30 px-7 font-body text-sm font-semibold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 <MessageCircle aria-hidden="true" className="h-4 w-4" />
@@ -186,7 +186,7 @@ export default function AboutPage() {
           </div>
 
           <Link
-            href="/#contact"
+            href="/contact"
             className="inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-full bg-primary px-7 font-body text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             <MessageCircle aria-hidden="true" className="h-5 w-5" />

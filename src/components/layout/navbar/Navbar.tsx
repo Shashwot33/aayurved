@@ -11,7 +11,7 @@ import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { contact } from "@/lib/contact";
 import ClinicHeaderBar from "./ClinicHeaderBar";
 import DesktopNav from "./DesktopNav";
-import type { NavItem } from "./navData";
+import { homeHref, type NavItem } from "./navData";
 const MotionLink = motion.create(Link);
 
 const iconButton =
@@ -78,8 +78,8 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
     >
       <ClinicHeaderBar />
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-8 lg:h-[4.5rem] lg:px-10">
-        <MotionLink
-          href="/"
+        <motion.a
+          href={homeHref}
           aria-label="Kanchan Ayurvedic Upachar Kendra, home"
           onClick={() => setMenuOpen(false)}
           whileTap={reduceMotion ? undefined : { scale: PRESS_SCALE }}
@@ -100,7 +100,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
               Ayurvedic Upachar Kendra
             </span>
           </span>
-        </MotionLink>
+        </motion.a>
 
         <DesktopNav primaryNav={primaryNav} />
 
@@ -157,8 +157,9 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
         >
           <ul className="mx-auto flex max-w-7xl flex-col">
             {mobileLinks.map((item, index) => {
+              const NavAnchor = item.href === homeHref ? motion.a : MotionLink;
               const active =
-                item.href === "/"
+                item.href === homeHref
                   ? pathname === "/"
                   : pathname === item.href ||
                     pathname.startsWith(`${item.href}/`);
@@ -176,7 +177,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
                       {item.group}
                     </p>
                   )}
-                  <MotionLink
+                  <NavAnchor
                     ref={index === 0 ? firstLinkRef : undefined}
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
@@ -185,7 +186,7 @@ export default function Navbar({ primaryNav }: { primaryNav: readonly NavItem[] 
                     className="block rounded-sm py-4 font-body text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     {item.label}
-                  </MotionLink>
+                  </NavAnchor>
                 </motion.li>
               );
             })}

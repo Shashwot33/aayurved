@@ -90,10 +90,10 @@ export default function ReviewGallery({ reviews, compact = false }: { reviews: P
                   {review.type === "video" && (
                     <button type="button" aria-label={`Play ${review.title || review.customerName || "guest video review"}`}
                       onClick={(event) => { trigger.current = event.currentTarget; setActive(review); }}
-                      className={`group relative grid w-full place-items-center overflow-hidden bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aspect-[9/16]`}>
+                      className="review-video-trigger group relative grid w-full place-items-center overflow-hidden bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aspect-[9/16]">
                       {/* eslint-disable-next-line @next/next/no-img-element -- Review storage can supply configured delivery hosts. */}
                       <img src={review.posterUrl ?? reviewsBannerImage} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
-                      <span className="relative grid size-14 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <span className="button-face relative grid size-14 place-items-center rounded-full">
                         <Play className="size-5" aria-hidden="true" />
                       </span>
                     </button>
