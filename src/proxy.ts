@@ -1,6 +1,7 @@
 import { publicDestination } from "@/lib/admin/leave";
 import { NextResponse, type NextRequest } from "next/server";
 import { getOwnerAccess } from "@/lib/admin/owner-auth";
+import { ownerSmsEnabled } from "@/lib/admin/owner-sms";
 import { contentSecurityPolicy } from "@/lib/security-headers";
 
 const privateHeaders = {
@@ -48,6 +49,8 @@ export async function proxy(request: NextRequest) {
     if (request.headers.get("origin") !== access.origin) return blocked(403);
     return forward(privateHeaders);
   }
+
+  if ((path === "/admin/login/phone" || path === "/admin/accounts") && !ownerSmsEnabled()) return blocked(404);
 
   if (path === "/admin/login" || path === "/admin/login/phone") {
     if (request.method !== "GET" && request.method !== "POST") {

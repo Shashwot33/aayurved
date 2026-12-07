@@ -2,12 +2,13 @@ import ImageReveal from "@/components/motion/ImageReveal";
 import Reveal from "@/components/motion/Reveal";
 import EditorialBackdrop from "@/components/layout/EditorialBackdrop";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Leaf, MessageCircle } from "lucide-react";
+import { ArrowLeft, Leaf, MessageCircle } from "lucide-react";
 import type { TherapyDetail, TreatmentPackage } from "@/types/services";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { catalogPackages, catalogTherapies } from "@/lib/catalog";
 import { relatedServices } from "@/lib/related-services";
 import ImageOrPlaceholder from "./ImageOrPlaceholder";
+import RecommendationDial from "./RecommendationDial";
 
 type Service = TherapyDetail | TreatmentPackage;
 
@@ -18,6 +19,20 @@ function serviceHref(service: Service): string {
   return "type" in service
     ? `/services/packages/${service.slug}`
     : `/services/therapies/${service.slug}`;
+}
+
+function optionRelationship(service: Service, option: Service, related: boolean) {
+  if (!related) return "Another service to explore";
+  const themes = [
+    [/steam|sauna/, "Compare steam and sauna options"],
+    [/shiro-dhara/, "Compare Shiro-Dhara options"],
+    [/basti/, "Compare Basti listings"],
+    [/massage/, "Compare massage options"],
+  ] as const;
+  const theme = themes.find(([pattern]) => pattern.test(service.slug) && pattern.test(option.slug));
+  if (theme) return theme[1];
+  if (service.category.trim().toLowerCase() === option.category.trim().toLowerCase()) return "Another option in this category";
+  return "An option to discuss with your practitioner";
 }
 
 export default async function ServiceDetail({
@@ -75,8 +90,13 @@ export default async function ServiceDetail({
           </header>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)] lg:gap-12">
-            <div className="min-w-0">
-              <ImageReveal className="overflow-hidden rounded-lg border border-border">
+            <div className="contents min-w-0 lg:block">
+              <div className="order-1 space-y-4 font-body leading-relaxed">
+                {service.overview.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+              <ImageReveal className="order-3 overflow-hidden rounded-lg border border-border lg:mt-8">
                 <ImageOrPlaceholder
                   src={service.image}
                   alt={service.imageAlt}
@@ -87,13 +107,7 @@ export default async function ServiceDetail({
                   imageClassName="object-cover"
                 />
               </ImageReveal>
-              <div className="mt-8 space-y-4 font-body leading-relaxed">
-                {service.overview.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-
-              <div className="mt-10 space-y-8">
+              <div className="order-4 space-y-8 lg:mt-10">
                 {sections.filter(([, content]) => content.length > 0).map(([heading, content]) => (
                   <section key={heading} aria-labelledby={`detail-${heading.replaceAll(" ", "-")}`}>
                     <Reveal as="h2"
@@ -114,8 +128,17 @@ export default async function ServiceDetail({
               </div>
             </div>
 
-            <aside className="lg:sticky lg:top-28 lg:self-start">
-              <div className="rounded-lg border border-border bg-surface p-3">
+            <aside className="contents lg:block lg:self-start">
+              <div className="order-2 min-w-0 empty:hidden">
+                <RecommendationDial key={service.slug} related={related.length > 0} options={options.map((item) => ({
+                  href: serviceHref(item),
+                  name: item.name,
+                  image: item.image,
+                  description: item.hook || item.shortDescription,
+                  relationship: optionRelationship(service, item, related.length > 0),
+                }))} />
+              </div>
+              <div className="order-5 rounded-lg border border-border bg-surface p-3 lg:mt-6">
                 <div className="relative rounded-md border border-accent/60 px-6 py-8 sm:px-8">
                   <Leaf
                     aria-hidden="true"
@@ -155,31 +178,6 @@ export default async function ServiceDetail({
             </aside>
           </div>
 
-          <section className="mt-16 border-t border-border pt-10" aria-labelledby="related-treatments">
-              <h2 id="related-treatments" className="font-heading text-3xl font-semibold text-primary">
-                {related.length ? "Related services and treatment plans" : "Other services to explore"}
-              </h2>
-              <p className="mt-3 max-w-2xl text-muted">Compare your options and ask your practitioner about preparation, follow-up, and whether any additional care is appropriate for you.</p>
-              {options.length > 0 && <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {options.map((item) => (
-                  <li key={item.slug}>
-                    <Link
-                      href={serviceHref(item)}
-                      className={`group flex h-full items-center justify-between gap-4 rounded-lg border border-border bg-surface p-5 hover:border-accent ${focusRing}`}
-                    >
-                      <span>
-                        <span className="block font-heading text-xl font-semibold text-primary">{item.name}</span>
-                        <span className="mt-2 block text-sm text-muted">{item.hook || item.shortDescription}</span>
-                      </span>
-                      <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-strong" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>}
-              <Link href="/contact" className="mt-5 inline-block text-sm font-semibold text-primary underline">
-                Ask the clinic about your options
-              </Link>
-          </section>
         </article>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur md:hidden">
