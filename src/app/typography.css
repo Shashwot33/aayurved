@@ -1,0 +1,28 @@
+.heading-weight-400 { --font-heading-weight: 400; }
+.heading-weight-500 { --font-heading-weight: 500; }
+
+:where(.heading-weight-400, .heading-weight-500) :is(h1, h2, h3, h4, .font-heading) {
+  font-weight: var(--font-heading-weight) !important;
+  font-synthesis: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):is(.bg-primary, .border-primary) {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 180ms;
+  }
+
+  :is(a, button):is(.bg-primary, .border-primary):active {
+    transform: scale(0.97);
+  }
+
+  :is(a, button):is(.bg-primary, .border-primary) :is(.lucide-arrow-right, .lucide-arrow-up-right) {
+    transition: transform 300ms var(--ease-calm);
+  }
+
+  @media (hover: hover) {
+    :is(a, button):is(.bg-primary, .border-primary):hover :is(.lucide-arrow-right, .lucide-arrow-up-right) {
+      transform: translateX(4px);
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Editorial imagery
+
+Built-in OpenAI ImageGen generated these illustrative photos. The source images were resized or cropped and saved as WebP for the site.
+
+- Courtyard — Wide horizontal editorial photograph for a premium Nepal Ayurveda clinic website background: calm traditional Newari courtyard with timber windows, stone and greenery, sunny warm ivory light, muted sage and forest green, subject weighted right, no lettering, photorealistic.
+- Membership — Wide editorial photograph for an Ayurveda membership website background, quiet wellness room with brass bowl and ivory linen in a Kathmandu Valley interior, soft forest green planting, details weighted right, no people or text.
+- Guest reviews — Wide editorial photograph for a guest reviews website background, inviting wooden wellness reception with tranquil seats, tea and softly lit greenery, Nepal-inspired architecture, natural forest green and ivory palette, no people or text.
+- Treatment photo sheet — Photorealistic wellness editorial contact sheet with a precise 3 by 2 equal grid of six different edge-to-edge photos, absolutely no gutters, no borders, no letters. Top: Ayurvedic massage of a fully draped adult on a massage table, warm brass oil vessel and towel, herbal foot bath with floating leaves. Bottom: gentle cupping treatment still life, softly lit herbal steam room, folded linen with rose petals and a small bowl. Muted sage, warm forest and ivory, premium editorial.
+- Journal cover sheet — Photorealistic botanical journal contact sheet with precise 3 by 2 equal grid of six distinct edge-to-edge photos, absolutely no gutters and no text. Top: triphala ingredients (amla fruit and dried botanicals), ashwagandha roots and leaves, turmeric roots and spice. Bottom: brass mortar and medicinal herbs, warm ceramic tea with herbs, notebook with botanical samples on linen. Premium Ayurveda photography, earthy sage forest cream and brass, natural light.
