@@ -4,7 +4,7 @@ import { loginOwner } from "./actions";
 import Turnstile from "./Turnstile";
 
 export const metadata: Metadata = {
-  title: "Superadmin Login | Kanchan Clinic",
+  title: "Login | Kanchan Clinic",
   robots: { index: false, follow: false },
 };
 
@@ -14,20 +14,9 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
   return (
     <main className="mx-auto max-w-md">
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-            Kanchan Ayurvedic Upachar Kendra
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold">
-            Superadmin Login
-          </h1>
-          <p className="mt-3 text-sm text-muted">
-            Sign in to manage your clinic website.
-          </p>
-        </div>
+        <h1 className="mb-8 text-center text-3xl font-semibold">Login</h1>
 
         <form action={loginOwner} className="grid gap-5">
-          {!configuration && <p role="status" className="text-sm text-muted">Set the owner credentials in the server environment to enable sign-in.</p>}
           {error === "origin" && configuration && <p role="alert">Open <a className="underline" href={configuration.origin + "/admin/login"}>the configured sign-in address</a> and try again.</p>}
           {error && error !== "origin" && <p role="alert">{error === "unavailable" ? "Sign-in is temporarily unavailable." : "Sign-in failed. Check your credentials."}</p>}
           <label className="grid gap-2 text-sm font-semibold">
