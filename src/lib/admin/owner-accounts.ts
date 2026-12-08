@@ -6,7 +6,7 @@ import { databaseOptions } from "../db/config.ts";
 import { localEditorialStore } from "../db/editorial-local.ts";
 import { revokeSessions } from "./session-store.ts";
 import { decryptPhone, encryptPhone, lookupPhone } from "./phone-encryption.ts";
-import { ownerWhatsAppEnabled } from "./owner-config.ts";
+import { ownerLoginOtpEnabled } from "./owner-config.ts";
 
 type Account = { id: string; slot: number; phone: string; name: string | null };
 type StoredAccount = Omit<Account, "phone"> & { phone_ciphertext: Buffer };
@@ -32,34 +32,36 @@ export function normalizeOwnerPhone(input: unknown) {
   return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
 }
 
-type WhatsAppNumber = { phone: string; revision: string };
-const localWhatsApp = localEditorialStore<WhatsAppNumber>("admin-whatsapp");
+type LoginOtpNumber = { phone: string; revision: string };
+// Keep the storage identifiers for numbers saved by the original login verification flow.
+const localLoginOtp = localEditorialStore<LoginOtpNumber>("admin-whatsapp");
+const loginOtpEncryptionScope = "admin-whatsapp";
 
-export async function ownerWhatsApp(): Promise<WhatsAppNumber | null> {
-  const initial = process.env.ADMIN_WHATSAPP_PHONE?.trim();
-  if (!ownerWhatsAppEnabled()) return null;
+export async function ownerLoginOtp(): Promise<LoginOtpNumber | null> {
+  const initial = process.env.ADMIN_LOGIN_OTP_PHONE?.trim();
+  if (!ownerLoginOtpEnabled()) return null;
   const phone = normalizeOwnerPhone(initial);
-  if (!phone) throw new Error("Invalid admin WhatsApp number.");
+  if (!phone) throw new Error("Invalid admin SMS number.");
   const db = database();
-  if (!db) return (await localWhatsApp.list())[0] ?? { phone, revision: phone };
+  if (!db) return (await localLoginOtp.list())[0] ?? { phone, revision: phone };
   const { rows: [row] } = await db.query<{ revision: string; encrypted_phone: Buffer }>(
-    "SELECT revision, encrypted_phone FROM catalog.admin_whatsapp WHERE singleton",
+    "SELECT revision, encrypted_phone FROM catalog.admin_login_otp WHERE singleton",
   );
-  return row ? { revision: row.revision, phone: decryptPhone(row.encrypted_phone, "admin-whatsapp") } : { phone, revision: phone };
+  return row ? { revision: row.revision, phone: decryptPhone(row.encrypted_phone, loginOtpEncryptionScope) } : { phone, revision: phone };
 }
 
-export async function changeOwnerWhatsApp(current: WhatsAppNumber, phone: string) {
+export async function changeOwnerLoginOtp(current: LoginOtpNumber, phone: string) {
   const revision = randomUUID();
   const db = database();
-  if (!db) return localWhatsApp.change((rows) => {
-    if ((rows[0]?.revision ?? normalizeOwnerPhone(process.env.ADMIN_WHATSAPP_PHONE)) !== current.revision) return false;
+  if (!db) return localLoginOtp.change((rows) => {
+    if ((rows[0]?.revision ?? normalizeOwnerPhone(process.env.ADMIN_LOGIN_OTP_PHONE)) !== current.revision) return false;
     rows[0] = { phone, revision };
     return true;
   });
-  const encrypted = encryptPhone(phone, "admin-whatsapp");
+  const encrypted = encryptPhone(phone, loginOtpEncryptionScope);
   const result = current.revision === current.phone
-    ? await db.query("INSERT INTO catalog.admin_whatsapp (revision, encrypted_phone) VALUES ($1,$2) ON CONFLICT DO NOTHING", [revision, encrypted])
-    : await db.query("UPDATE catalog.admin_whatsapp SET revision=$1, encrypted_phone=$2 WHERE revision=$3", [revision, encrypted, current.revision]);
+    ? await db.query("INSERT INTO catalog.admin_login_otp (revision, encrypted_phone) VALUES ($1,$2) ON CONFLICT DO NOTHING", [revision, encrypted])
+    : await db.query("UPDATE catalog.admin_login_otp SET revision=$1, encrypted_phone=$2 WHERE revision=$3", [revision, encrypted, current.revision]);
   return Boolean(result.rowCount);
 }
 

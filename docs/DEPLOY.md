@@ -6,7 +6,7 @@ Deploy with `npm run start`. Set `SITE_URL` and `APP_BASE_URL` to the verified
 HTTPS origin. Keep deployment credentials in server environment settings.
 
 1. Back up the PostgreSQL database. Set `PHONE_ENC_KEY` before running
-   `npm run db:migrate` through migration 014 as the database owner.
+   `npm run db:migrate` through migration 015 as the database owner.
    Keep migration names and applied SQL unchanged. Grant the app roles only
    the privileges documented in the README and the `db/grant-*.sql` scripts.
    For durable certificate publishing on a static catalog, set
@@ -20,22 +20,19 @@ HTTPS origin. Keep deployment credentials in server environment settings.
 4. Verify protected login, sign-out, phone invitations, video upload, and
    public navigation in staging. Enable write flags only after validation.
 
-For WhatsApp verification after password sign-in, connect a WhatsApp sender
-to the configured Twilio Verify service. Grant the owner account database role
-`SELECT, INSERT, UPDATE` on `catalog.admin_whatsapp`. In the server environment,
-set `ADMIN_WHATSAPP_PHONE` to the initial recipient in E.164 format and
-`ADMIN_WHATSAPP_ENABLED=true` once the sender is ready. Keep both settings in
+For SMS verification after password sign-in, configure an SMS-enabled Twilio
+Verify service. Grant the owner account database role
+`SELECT, INSERT, UPDATE` on `catalog.admin_login_otp`. In the server environment,
+set `ADMIN_LOGIN_OTP_PHONE` to the initial recipient in E.164 format and
+`ADMIN_LOGIN_OTP_ENABLED=true` once the service is ready. Keep both settings in
 place after changing the recipient under **Manage owner accounts**. Changes
 take effect after the new number verifies a code and require signing in again.
 
-### Localhost WhatsApp demo
+### Localhost SMS demo
 
-Join the Twilio WhatsApp test environment from the recipient's phone. In the
-test message flow, select the **Verification Codes** template and use its
-Content SID. In the ignored `.env.local`, set `TWILIO_ACCOUNT_SID`,
-`TWILIO_SANDBOX_WHATSAPP_FROM` (E.164), `TWILIO_SANDBOX_CONTENT_SID` and
-`TWILIO_SANDBOX_AUTH_TOKEN`. Set `ADMIN_WHATSAPP_PHONE` to the joined
-number, enable `ADMIN_WHATSAPP_SANDBOX` and `ADMIN_WHATSAPP_ENABLED`, then
-restart the dev server. Sign in and enter the code from WhatsApp within five minutes.
+In the ignored `.env.local`, set `TWILIO_VERIFY_SERVICE_SID`,
+`TWILIO_ACCOUNT_SID` and `TWILIO_VERIFY_TRIAL_AUTH_TOKEN`. Use the verified
+trial recipient as `ADMIN_LOGIN_OTP_PHONE` and enable
+`ADMIN_LOGIN_OTP_ENABLED`. Sign in and enter the SMS code within five minutes.
 
 See [security operations](SECURITY.md) and `.env.example` for the settings.

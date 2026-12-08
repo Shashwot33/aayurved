@@ -5,13 +5,13 @@ export type OwnerConfig = {
   sessionSecret: string;
   origin: string;
   password?: string;
-  whatsappRevision?: string;
+  loginOtpRevision?: string;
 };
 
 let reportedProductionPassword = false;
 
-export function ownerWhatsAppEnabled() {
-  return process.env.ADMIN_WHATSAPP_ENABLED === "true";
+export function ownerLoginOtpEnabled() {
+  return process.env.ADMIN_LOGIN_OTP_ENABLED === "true";
 }
 
 export function ownerConfig(
