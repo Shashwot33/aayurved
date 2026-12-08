@@ -47,4 +47,13 @@ the app is in testing. The existing owner configuration supplies the session
 settings. The Google option appears when these settings are present and
 password sign-in does not require its own SMS code.
 
+### Admin email codes
+
+Set `ADMIN_EMAIL_OTP_TO` to the clinic's private inbox and
+`ADMIN_EMAIL_OTP_FROM` to a sender on the Resend account. Set a sending
+`RESEND_API_KEY` in the server environment. Enable `ADMIN_EMAIL_OTP_ENABLED`
+after the sender is ready. The password login will then request a single-use
+email code. Email takes precedence over SMS and the Google login button is
+hidden while email codes are required.
+
 See [security operations](SECURITY.md) and `.env.example` for the settings.

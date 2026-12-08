@@ -13,23 +13,25 @@ export const metadata: Metadata = {
 export default async function OwnerLoginPage({ searchParams }: { searchParams: Promise<{ error?: string; step?: string; updated?: string }> }) {
   const { error, step, updated } = await searchParams;
   const configuration = ownerConfig();
+  const emailStep = step === "email";
+  const codeStep = emailStep || step === "sms";
   return (
     <main className="mx-auto max-w-md">
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
         <h1 className="mb-8 text-center text-3xl font-semibold">Login</h1>
         {updated === "sms" && <p role="status" className="mb-5 text-sm">SMS number updated. Sign in again to continue.</p>}
         {error === "google" && <p role="alert" className="mb-5 text-sm">Google sign-in failed. Try again with the approved account.</p>}
-        {step !== "sms" && adminGoogleConfig() && (
+        {!codeStep && adminGoogleConfig() && (
           <a href="/admin/login/google" className="mb-5 flex min-h-12 items-center justify-center rounded-full border border-border px-6 font-semibold text-primary hover:bg-background">
             Continue with Google
           </a>
         )}
 
-        {step === "sms" ? <form action={verifyLoginCode} className="grid gap-5">
-          <p>Enter the verification code sent to your phone by SMS.</p>
+        {codeStep ? <form action={verifyLoginCode} className="grid gap-5">
+          <p>{emailStep ? "Enter the six-digit code sent to the clinic email." : "Enter the verification code sent to your phone by SMS."}</p>
           {error === "code" && <p role="alert">That code could not be verified. Check it and try again.</p>}
-          <label className="grid gap-2 text-sm font-semibold">SMS code
-            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{4,10}" required
+          <label className="grid gap-2 text-sm font-semibold">{emailStep ? "Email code" : "SMS code"}
+            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern={emailStep ? "[0-9]{6}" : "[0-9]{4,10}"} required
               className="min-h-12 w-full rounded-lg border border-border bg-background px-4 text-foreground" />
           </label>
           <button className="min-h-12 rounded-full bg-primary px-6 font-semibold text-background">Verify and sign in</button>
@@ -37,7 +39,7 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
         </form> : <form action={loginOwner} className="grid gap-5">
           {error === "origin" && configuration && <p role="alert">Open <a className="underline" href={configuration.origin + "/admin/login"}>the configured sign-in address</a> and try again.</p>}
           {(error === "unavailable" || error === "sms") && <p role="alert">Sign-in is temporarily unavailable. Try again later.</p>}
-          {error === "expired" && <p role="alert">Start again to request a new SMS code.</p>}
+          {error === "expired" && <p role="alert">Start again to request a new code.</p>}
           {error === "invalid" && <p role="alert">Sign-in failed. Check your credentials.</p>}
           <label className="grid gap-2 text-sm font-semibold">
             Username

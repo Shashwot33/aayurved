@@ -2,7 +2,8 @@ import "server-only";
 
 import { ownerSmsEnabled } from "./owner-sms";
 
-import { findOwnerAccount, ownerLoginOtp } from "./owner-accounts";
+import { findOwnerAccount } from "./owner-accounts";
+import { loginVerification } from "./login-verification";
 import { cookies, headers } from "next/headers";
 import type { NextRequest } from "next/server";
 import { ownerConfig } from "./owner-config.ts";
@@ -24,9 +25,9 @@ export async function getOwnerAccess(request?: NextRequest) {
     !requestHeaders.has("next-router-segment-prefetch") && requestHeaders.get("purpose") !== "prefetch" &&
     requestHeaders.get("sec-purpose") !== "prefetch";
   const session = await (async () => {
-    const sms = await ownerLoginOtp();
+    const verification = await loginVerification();
     const agent = requestHeaders.get("user-agent") ?? "";
-    const passwordSession = await readSession({ ...config, loginOtpRevision: sms?.revision }, token, agent, touch);
+    const passwordSession = await readSession({ ...config, loginOtpRevision: verification?.revision }, token, agent, touch);
     if (passwordSession) return passwordSession;
     const google = adminGoogleConfig();
     return google ? readSession(google.owner, token, agent, touch) : null;

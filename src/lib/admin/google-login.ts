@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { createRemoteJWKSet, EncryptJWT, jwtDecrypt, jwtVerify } from "jose";
 import { ownerConfig, ownerLoginOtpEnabled } from "./owner-config.ts";
+import { ownerEmailOtpEnabled } from "./email-login.ts";
 
 const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 export const googleChallengeCookie = "__Host-admin-google";
@@ -13,7 +14,7 @@ export function adminGoogleConfig() {
   const clientId = process.env.ADMIN_GOOGLE_CLIENT_ID?.trim();
   const clientSecret = process.env.ADMIN_GOOGLE_CLIENT_SECRET?.trim();
   const email = process.env.ADMIN_GOOGLE_ALLOWED_EMAIL?.trim().toLowerCase();
-  if (!owner || ownerLoginOtpEnabled() || !clientId || !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(clientId) ||
+  if (!owner || ownerLoginOtpEnabled() || ownerEmailOtpEnabled() || !clientId || !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(clientId) ||
     !clientSecret || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
   return {
     clientId, clientSecret, email,

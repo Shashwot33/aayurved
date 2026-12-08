@@ -9,7 +9,8 @@ import { limitKey, trustedClientIp, verifyChallenge } from "@/lib/admin/sign-in-
 import { sessionCookie, sessionCookieOptions } from "@/lib/admin/session-record";
 import { activePasswordHash, issueSession, recordAuthEvent, revokeSessions, storePasswordUpgrade } from "@/lib/admin/session-store";
 import { passwordHashNeedsUpgrade, upgradePasswordHash, usablePepper } from "@/lib/admin/argon-password";
-import { ownerLoginOtp } from "@/lib/admin/owner-accounts";
+import { loginVerification } from "@/lib/admin/login-verification";
+import { sendEmailLoginCode, verifyEmailLoginCode } from "@/lib/admin/email-login";
 import { checkOwnerCode, sendOwnerCode } from "@/lib/admin/owner-sms";
 import { readPhoneChallenge, signPhoneChallenge } from "@/lib/admin/phone-tokens";
 
@@ -60,26 +61,30 @@ export async function loginOwner(formData: FormData): Promise<void> {
   }
 
   const cookieStore = await cookies();
-  const sms = await ownerLoginOtp().catch(() => false as const);
-  if (sms === false) redirect("/admin/login?error=unavailable");
+  const verification = await loginVerification().catch(() => false as const);
+  if (verification === false) redirect("/admin/login?error=unavailable");
   const pepper = usablePepper();
   let verifiedHash = storedHash;
   if (!config.password && typeof password === "string" && pepper && passwordHashNeedsUpgrade(storedHash)) {
     await storePasswordUpgrade(config.passwordHash, storedHash, await upgradePasswordHash(password, pepper));
-    if (sms) verifiedHash = await activePasswordHash(config.passwordHash);
+    if (verification) verifiedHash = await activePasswordHash(config.passwordHash);
   }
-  if (sms) {
+  if (verification) {
+    const { channel, recipient, revision } = verification;
     cookieStore.delete(loginOtpCookie);
-    const count = await adminRateLimiter().record(limitKey(config.sessionSecret, "sms-send", "owner"), 15 * 60 * 1000).catch(() => Infinity);
-    if (count > 5) redirect("/admin/login?error=sms");
-    const sid = await sendOwnerCode(sms.phone, "login");
-    if (!sid) redirect("/admin/login?error=sms");
-    const proof = limitKey(config.sessionSecret, "sms-login", sms.revision, requestHeaders.get("user-agent") ?? "", verifiedHash);
-    cookieStore.set(loginOtpCookie, await signPhoneChallenge(config.sessionSecret, { id: proof, sid, name: "sms-login" }),
+    const count = await adminRateLimiter().record(limitKey(config.sessionSecret, channel + "-send", "owner"), 15 * 60 * 1000).catch(() => Infinity);
+    if (count > 5) redirect("/admin/login?error=unavailable");
+    const sid = channel === "email"
+      ? await sendEmailLoginCode(recipient, config.sessionSecret)
+      : await sendOwnerCode(recipient, "login");
+    if (!sid) redirect("/admin/login?error=unavailable");
+    const purpose = channel + "-login";
+    const proof = limitKey(config.sessionSecret, purpose, revision, requestHeaders.get("user-agent") ?? "", verifiedHash);
+    cookieStore.set(loginOtpCookie, await signPhoneChallenge(config.sessionSecret, { id: proof, sid, name: purpose }),
       { ...sessionCookieOptions, maxAge: 300 });
     await recordAuthEvent("OTP requested", null, auditIp);
     await adminRateLimiter().clear(key).catch(() => undefined);
-    redirect("/admin/login?step=sms");
+    redirect("/admin/login?step=" + channel);
   }
   await revokeSessions({ token: cookieStore.get(sessionCookie)?.value });
   const token = await issueSession(config, requestHeaders.get("user-agent") ?? "", null);
@@ -98,26 +103,32 @@ export async function verifyLoginCode(formData: FormData) {
   if (!ip) redirect("/admin/login?error=unavailable");
   const cookieStore = await cookies();
   const challenge = await readPhoneChallenge(config.sessionSecret, cookieStore.get(loginOtpCookie)?.value);
-  const sms = await ownerLoginOtp().catch(() => null);
+  const verification = await loginVerification().catch(() => null);
+  if (!verification) redirect("/admin/login?error=expired");
+  const { channel, revision, recipient } = verification;
+  const purpose = channel + "-login";
   const agent = requestHeaders.get("user-agent") ?? "";
   const storedHash = config.password ? config.passwordHash : await activePasswordHash(config.passwordHash).catch(() => null);
-  if (!challenge || challenge.name !== "sms-login" || !sms || storedHash === null ||
-    challenge.id !== limitKey(config.sessionSecret, "sms-login", sms.revision, agent, storedHash)) {
+  if (!challenge || challenge.name !== purpose || storedHash === null ||
+    challenge.id !== limitKey(config.sessionSecret, purpose, revision, agent, storedHash)) {
     redirect("/admin/login?error=expired");
   }
-  const count = await adminRateLimiter().record(limitKey(config.sessionSecret, "sms-check", challenge.sid), 15 * 60 * 1000).catch(() => Infinity);
+  const count = await adminRateLimiter().record(limitKey(config.sessionSecret, channel + "-check", challenge.sid), 15 * 60 * 1000).catch(() => Infinity);
   if (count > 5) {
     cookieStore.delete(loginOtpCookie);
     redirect("/admin/login?error=expired");
   }
   const code = formData.get("code");
-  if (typeof code !== "string" || !/^\d{4,10}$/.test(code) || !await checkOwnerCode(challenge.sid, sms.phone, code, "login")) {
+  const valid = typeof code === "string" && /^\d{4,10}$/.test(code) && (channel === "email"
+    ? await verifyEmailLoginCode(challenge.sid, code, config.sessionSecret)
+    : await checkOwnerCode(challenge.sid, recipient, code, "login"));
+  if (!valid) {
     await recordAuthEvent("OTP failed", null, limitKey(config.sessionSecret, "audit-ip", ip));
-    redirect("/admin/login?step=sms&error=code");
+    redirect("/admin/login?step=" + channel + "&error=code");
   }
   cookieStore.delete(loginOtpCookie);
   await revokeSessions({ token: cookieStore.get(sessionCookie)?.value });
-  const token = await issueSession({ ...config, loginOtpRevision: sms.revision }, agent, null);
+  const token = await issueSession({ ...config, loginOtpRevision: revision }, agent, null);
   cookieStore.set(sessionCookie, token, sessionCookieOptions);
   await recordAuthEvent("login succeeded", null, limitKey(config.sessionSecret, "audit-ip", ip));
   redirect("/admin");
