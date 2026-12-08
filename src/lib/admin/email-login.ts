@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import nodemailer from "nodemailer";
 import { adminRateLimiter } from "./rate-limiter.ts";
 
 export function ownerEmailOtpEnabled() {
@@ -8,25 +9,34 @@ export function ownerEmailOtpEnabled() {
 }
 
 export async function sendEmailLoginCode(email: string, secret: string) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const host = process.env.BREVO_SMTP_HOST?.trim();
+  const port = Number(process.env.BREVO_SMTP_PORT);
+  const login = process.env.BREVO_SMTP_LOGIN?.trim();
+  const smtpKey = process.env.BREVO_SMTP_KEY?.trim();
   const from = process.env.ADMIN_EMAIL_OTP_FROM?.trim();
-  if (!apiKey || !from) return null;
+  if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !login || !smtpKey || !from) return null;
   const id = randomBytes(24).toString("hex");
-  const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+  const code = randomInt(100_000, 1_000_000).toString();
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(10000),
-      headers: {
-        Authorization: "Bearer " + apiKey, "Content-Type": "application/json",
-        "Idempotency-Key": "admin-email-login/" + id,
-      },
-      body: JSON.stringify({
-        from, to: [email], subject: "Your Kanchan Clinic sign-in code",
-        text: "Your sign-in code is " + code + ". It expires in five minutes. If you did not request it, you can ignore this email.",
-      }),
+    const transport = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      requireTLS: port === 587,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 10000,
+      auth: { user: login, pass: smtpKey },
     });
-    return response.ok ? id + "." + digest(secret, id, code).toString("hex") : null;
-  } catch {
+    await transport.sendMail({
+      from,
+      to: email,
+      subject: "Your Kanchan Clinic sign-in code",
+      text: "Your sign-in code is " + code + ". It expires in five minutes. If you did not request it, you can ignore this email.",
+    });
+    return id + "." + digest(secret, id, code).toString("hex");
+  } catch (error) {
+    console.error("Email OTP delivery failed:", error instanceof Error ? error.message : "Unknown SMTP error");
     return null;
   }
 }

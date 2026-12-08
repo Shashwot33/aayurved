@@ -50,10 +50,12 @@ password sign-in does not require its own SMS code.
 ### Admin email codes
 
 Set `ADMIN_EMAIL_OTP_TO` to the clinic's private inbox and
-`ADMIN_EMAIL_OTP_FROM` to a sender on the Resend account. Set a sending
-`RESEND_API_KEY` in the server environment. Enable `ADMIN_EMAIL_OTP_ENABLED`
-after the sender is ready. The password login will then request a single-use
-email code. Email takes precedence over SMS and the Google login button is
-hidden while email codes are required.
+`ADMIN_EMAIL_OTP_FROM` to a verified sender in Brevo. In Brevo's SMTP settings,
+use `smtp-relay.brevo.com` for `BREVO_SMTP_HOST`, port `587` for
+`BREVO_SMTP_PORT`, the displayed SMTP login for `BREVO_SMTP_LOGIN`, and a
+generated SMTP key for `BREVO_SMTP_KEY`. Keep these credentials server-side.
+Enable `ADMIN_EMAIL_OTP_ENABLED` after the sender is ready. The password login
+will then request a single-use email code. Email takes precedence over SMS and
+the Google login button is hidden while email codes are required.
 
 See [security operations](SECURITY.md) and `.env.example` for the settings.
