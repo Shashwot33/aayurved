@@ -1,4 +1,5 @@
 import "server-only";
+import { checkDemoWhatsAppCode, sendDemoWhatsAppCode, whatsappDemoEnabled } from "./whatsapp-demo.ts";
 
 export function ownerSmsEnabled() {
   return process.env.ADMIN_OWNER_SMS_DISABLED !== "true";
@@ -34,12 +35,14 @@ async function verifyRequest(endpoint: "Verifications" | "VerificationCheck", pa
 }
 
 export async function sendOwnerCode(phone: string, channel: "sms" | "whatsapp" = "sms") {
+  if (channel === "whatsapp" && whatsappDemoEnabled()) return sendDemoWhatsAppCode(phone);
   const result = await verifyRequest("Verifications", { To: phone, Channel: channel }, channel);
   return result?.status === "pending" && result.to === phone && result.sid && /^VE[a-f\d]{32}$/i.test(result.sid)
     ? result.sid : null;
 }
 
 export async function checkOwnerCode(verification: string, phone: string, code: string, channel: "sms" | "whatsapp" = "sms") {
+  if (channel === "whatsapp" && whatsappDemoEnabled()) return checkDemoWhatsAppCode(verification, phone, code);
   const result = await verifyRequest("VerificationCheck", { VerificationSid: verification, Code: code }, channel);
   return result?.status === "approved" && result.to === phone;
 }

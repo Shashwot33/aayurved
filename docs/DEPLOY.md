@@ -28,4 +28,14 @@ set `ADMIN_WHATSAPP_PHONE` to the initial recipient in E.164 format and
 place after changing the recipient under **Manage owner accounts**. Changes
 take effect after the new number verifies a code and require signing in again.
 
+### Localhost WhatsApp demo
+
+Join the Twilio WhatsApp test environment from the recipient's phone. In the
+test message flow, select the **Verification Codes** template and use its
+Content SID. In the ignored `.env.local`, set `TWILIO_ACCOUNT_SID`,
+`TWILIO_SANDBOX_WHATSAPP_FROM` (E.164), `TWILIO_SANDBOX_CONTENT_SID` and
+`TWILIO_SANDBOX_AUTH_TOKEN`. Set `ADMIN_WHATSAPP_PHONE` to the joined
+number, enable `ADMIN_WHATSAPP_SANDBOX` and `ADMIN_WHATSAPP_ENABLED`, then
+restart the dev server. Sign in and enter the code from WhatsApp within five minutes.
+
 See [security operations](SECURITY.md) and `.env.example` for the settings.
