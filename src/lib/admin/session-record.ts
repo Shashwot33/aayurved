@@ -27,7 +27,8 @@ export function sessionBinding(config: OwnerConfig, userAgent: string, accountId
   return createHmac("sha256", Buffer.from(config.sessionSecret, "hex"))
     .update(JSON.stringify([userAgent, accountId, accountId === null
       ? [config.username ?? config.email, config.password ?? config.passwordHash,
-        ...(config.loginOtpRevision ? ["sms", config.loginOtpRevision] : [])] : null]))
+        ...(config.loginOtpRevision ? ["sms", config.loginOtpRevision] : []),
+        ...(config.googleIdentity ? ["google", config.googleIdentity] : [])] : null]))
     .digest("hex");
 }
 

@@ -8,6 +8,7 @@ import type { NextRequest } from "next/server";
 import { ownerConfig } from "./owner-config.ts";
 import { sessionCookie } from "./session-record";
 import { readSession } from "./session-store";
+import { adminGoogleConfig } from "./google-login";
 
 export async function getOwnerAccess(request?: NextRequest) {
   const config = ownerConfig();
@@ -24,7 +25,11 @@ export async function getOwnerAccess(request?: NextRequest) {
     requestHeaders.get("sec-purpose") !== "prefetch";
   const session = await (async () => {
     const sms = await ownerLoginOtp();
-    return readSession({ ...config, loginOtpRevision: sms?.revision }, token, requestHeaders.get("user-agent") ?? "", touch);
+    const agent = requestHeaders.get("user-agent") ?? "";
+    const passwordSession = await readSession({ ...config, loginOtpRevision: sms?.revision }, token, agent, touch);
+    if (passwordSession) return passwordSession;
+    const google = adminGoogleConfig();
+    return google ? readSession(google.owner, token, agent, touch) : null;
   })().catch(() => null);
   if (!session) return { status: "anonymous" as const };
   if (!session.account_id) return { status: "authorized" as const, subject: "owner", name: "Superadmin", origin: config.origin };

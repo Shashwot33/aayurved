@@ -6,6 +6,7 @@ export type OwnerConfig = {
   origin: string;
   password?: string;
   loginOtpRevision?: string;
+  googleIdentity?: string;
 };
 
 let reportedProductionPassword = false;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ownerConfig } from "@/lib/admin/owner-config";
+import { adminGoogleConfig } from "@/lib/admin/google-login";
 import { loginOwner, verifyLoginCode } from "./actions";
 import Turnstile from "./Turnstile";
 
@@ -17,6 +18,12 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
         <h1 className="mb-8 text-center text-3xl font-semibold">Login</h1>
         {updated === "sms" && <p role="status" className="mb-5 text-sm">SMS number updated. Sign in again to continue.</p>}
+        {error === "google" && <p role="alert" className="mb-5 text-sm">Google sign-in failed. Try again with the approved account.</p>}
+        {step !== "sms" && adminGoogleConfig() && (
+          <a href="/admin/login/google" className="mb-5 flex min-h-12 items-center justify-center rounded-full border border-border px-6 font-semibold text-primary hover:bg-background">
+            Continue with Google
+          </a>
+        )}
 
         {step === "sms" ? <form action={verifyLoginCode} className="grid gap-5">
           <p>Enter the verification code sent to your phone by SMS.</p>

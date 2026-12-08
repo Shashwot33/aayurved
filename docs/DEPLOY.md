@@ -35,4 +35,16 @@ In the ignored `.env.local`, set `TWILIO_VERIFY_SERVICE_SID`,
 trial recipient as `ADMIN_LOGIN_OTP_PHONE` and enable
 `ADMIN_LOGIN_OTP_ENABLED`. Sign in and enter the SMS code within five minutes.
 
+### Google admin sign-in
+
+Create a Google OAuth **Web application** client. Register
+`http://localhost:3232/admin/login/google/callback` for local development.
+For deployment, register the matching HTTPS callback on `APP_BASE_URL`.
+Set `ADMIN_GOOGLE_CLIENT_ID`, `ADMIN_GOOGLE_CLIENT_SECRET` and
+`ADMIN_GOOGLE_ALLOWED_EMAIL` in the server environment. Use a Gmail or Google
+Workspace address, and add it under Google Auth Platform's **Test users** while
+the app is in testing. The existing owner configuration supplies the session
+settings. The Google option appears when these settings are present and
+password sign-in does not require its own SMS code.
+
 See [security operations](SECURITY.md) and `.env.example` for the settings.

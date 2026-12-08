@@ -52,6 +52,10 @@ export async function proxy(request: NextRequest) {
 
   if (path === "/admin/login/phone" && !ownerSmsEnabled()) return blocked(404);
 
+  if (path === "/admin/login/google" || path === "/admin/login/google/callback") {
+    return request.method === "GET" ? forward({ ...privateHeaders, "Referrer-Policy": "no-referrer" }) : blocked(405);
+  }
+
   if (path === "/admin/login" || path === "/admin/login/phone") {
     if (request.method !== "GET" && request.method !== "POST") {
       return blocked(405);
