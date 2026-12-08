@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { pageMetadata } from "@/lib/site-metadata";
+import { contact } from "@/lib/contact";
 
 export const metadata = pageMetadata(
   "/about",
@@ -108,9 +109,7 @@ export default function AboutPage() {
               </p>
 
               <p className="mt-4 font-heading text-3xl font-medium text-primary sm:text-4xl">
-                Health Naturally...
-                <br />
-                Life Better...
+                {contact.tagline}
               </p>
 
               <div className="mt-7 flex items-center gap-2 font-body text-sm text-foreground/70">

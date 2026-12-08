@@ -7,6 +7,8 @@ const mapCoordinates = "27.6725008,85.3877894";
 
 export const contact = {
   centreName: "Kanchan Ayurvedic Upachar Kendra",
+  tagline: "The way to have a good health",
+  email: "kaukendra@gmail.com",
   addressLines: ["Madhyapur Thimi–4", "Bhaktapur, Nepal"],
   mapShareUrl: "https://maps.app.goo.gl/jhvauL9BNgJWSfVG6",
   mapCoordinates,

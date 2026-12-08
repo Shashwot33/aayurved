@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { clinicNumbers, contact } from "@/lib/contact";
 import SocialLinks from "./SocialLinks";
 import { homeHref } from "./navbar/navData";
@@ -52,7 +52,7 @@ export default function Footer() {
             </p>
 
             <p className="mt-5 font-heading text-xl italic text-accent">
-              Health Naturally... Life Better...
+              {contact.tagline}
             </p>
           </div>
 
@@ -98,6 +98,11 @@ export default function Footer() {
                 <Phone aria-hidden="true" className="size-3" /> {label}
               </a>)}
             </div>
+            <a href={`mailto:${contact.email}`}
+              className={`inline-flex min-h-10 max-w-full items-center gap-2 text-sm underline decoration-accent underline-offset-4 ${focusRing}`}>
+              <Mail aria-hidden="true" className="size-4 shrink-0 text-accent" />
+              <span className="break-all">{contact.email}</span>
+            </a>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
               <a
                 href={contact.mapShareUrl}

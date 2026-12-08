@@ -1,6 +1,6 @@
 import DoctorHours from "@/components/layout/DoctorHours";
 import type { Metadata } from "next";
-import { ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { clinicNumbers, contact } from "@/lib/contact";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { pageMetadata } from "@/lib/site-metadata";
@@ -62,6 +62,10 @@ export default function ContactPage() {
                 <span>{contact.addressLines.map((line) => <span key={line}>{line}<br /></span>)}</span>
               </address>
               <div className="mt-7 space-y-3">
+                <a href={`mailto:${contact.email}`} className={`flex min-h-12 items-center gap-3 rounded-full border border-border px-5 font-body text-sm font-semibold text-primary ${focusRing}`}>
+                  <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span className="break-all">{contact.email}</span>
+                </a>
                 {clinicNumbers.map(({ number, label }) => (
                   <a key={number} href={`tel:${number}`} className={`flex min-h-12 items-center gap-3 rounded-full border border-border px-5 font-body text-sm font-semibold text-primary ${focusRing}`}>
                     <Phone aria-hidden="true" className="h-4 w-4" /> Call {label}
