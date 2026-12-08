@@ -9,6 +9,11 @@ import { limitKey, trustedClientIp, verifyChallenge } from "@/lib/admin/sign-in-
 import { sessionCookie, sessionCookieOptions } from "@/lib/admin/session-record";
 import { activePasswordHash, issueSession, recordAuthEvent, revokeSessions, storePasswordUpgrade } from "@/lib/admin/session-store";
 import { passwordHashNeedsUpgrade, upgradePasswordHash, usablePepper } from "@/lib/admin/argon-password";
+import { ownerWhatsApp } from "@/lib/admin/owner-accounts";
+import { checkOwnerCode, sendOwnerCode } from "@/lib/admin/owner-sms";
+import { readPhoneChallenge, signPhoneChallenge } from "@/lib/admin/phone-tokens";
+
+const whatsappCookie = "__Host-admin-whatsapp";
 
 export async function loginOwner(formData: FormData): Promise<void> {
   const config = ownerConfig();
@@ -55,9 +60,26 @@ export async function loginOwner(formData: FormData): Promise<void> {
   }
 
   const cookieStore = await cookies();
+  const whatsapp = await ownerWhatsApp().catch(() => false as const);
+  if (whatsapp === false) redirect("/admin/login?error=unavailable");
   const pepper = usablePepper();
+  let verifiedHash = storedHash;
   if (!config.password && typeof password === "string" && pepper && passwordHashNeedsUpgrade(storedHash)) {
     await storePasswordUpgrade(config.passwordHash, storedHash, await upgradePasswordHash(password, pepper));
+    if (whatsapp) verifiedHash = await activePasswordHash(config.passwordHash);
+  }
+  if (whatsapp) {
+    cookieStore.delete(whatsappCookie);
+    const count = await adminRateLimiter().record(limitKey(config.sessionSecret, "whatsapp-send", "owner"), 15 * 60 * 1000).catch(() => Infinity);
+    if (count > 5) redirect("/admin/login?error=whatsapp");
+    const sid = await sendOwnerCode(whatsapp.phone, "whatsapp");
+    if (!sid) redirect("/admin/login?error=whatsapp");
+    const proof = limitKey(config.sessionSecret, "whatsapp-login", whatsapp.revision, requestHeaders.get("user-agent") ?? "", verifiedHash);
+    cookieStore.set(whatsappCookie, await signPhoneChallenge(config.sessionSecret, { id: proof, sid, name: "whatsapp-login" }),
+      { ...sessionCookieOptions, maxAge: 300 });
+    await recordAuthEvent("OTP requested", null, auditIp);
+    await adminRateLimiter().clear(key).catch(() => undefined);
+    redirect("/admin/login?step=whatsapp");
   }
   await revokeSessions({ token: cookieStore.get(sessionCookie)?.value });
   const token = await issueSession(config, requestHeaders.get("user-agent") ?? "", null);
@@ -65,5 +87,38 @@ export async function loginOwner(formData: FormData): Promise<void> {
   await recordAuthEvent("login succeeded", null, auditIp);
 
   await adminRateLimiter().clear(key).catch(() => undefined);
+  redirect("/admin");
+}
+
+export async function verifyLoginWhatsApp(formData: FormData) {
+  const config = ownerConfig();
+  const requestHeaders = await headers();
+  if (!config || requestHeaders.get("origin") !== config.origin) redirect("/admin/login?error=origin");
+  const ip = trustedClientIp(requestHeaders);
+  if (!ip) redirect("/admin/login?error=unavailable");
+  const cookieStore = await cookies();
+  const challenge = await readPhoneChallenge(config.sessionSecret, cookieStore.get(whatsappCookie)?.value);
+  const whatsapp = await ownerWhatsApp().catch(() => null);
+  const agent = requestHeaders.get("user-agent") ?? "";
+  const storedHash = config.password ? config.passwordHash : await activePasswordHash(config.passwordHash).catch(() => null);
+  if (!challenge || challenge.name !== "whatsapp-login" || !whatsapp || storedHash === null ||
+    challenge.id !== limitKey(config.sessionSecret, "whatsapp-login", whatsapp.revision, agent, storedHash)) {
+    redirect("/admin/login?error=expired");
+  }
+  const count = await adminRateLimiter().record(limitKey(config.sessionSecret, "whatsapp-check", challenge.sid), 15 * 60 * 1000).catch(() => Infinity);
+  if (count > 5) {
+    cookieStore.delete(whatsappCookie);
+    redirect("/admin/login?error=expired");
+  }
+  const code = formData.get("code");
+  if (typeof code !== "string" || !/^\d{4,10}$/.test(code) || !await checkOwnerCode(challenge.sid, whatsapp.phone, code, "whatsapp")) {
+    await recordAuthEvent("OTP failed", null, limitKey(config.sessionSecret, "audit-ip", ip));
+    redirect("/admin/login?step=whatsapp&error=code");
+  }
+  cookieStore.delete(whatsappCookie);
+  await revokeSessions({ token: cookieStore.get(sessionCookie)?.value });
+  const token = await issueSession({ ...config, whatsappRevision: whatsapp.revision }, agent, null);
+  cookieStore.set(sessionCookie, token, sessionCookieOptions);
+  await recordAuthEvent("login succeeded", null, limitKey(config.sessionSecret, "audit-ip", ip));
   redirect("/admin");
 }

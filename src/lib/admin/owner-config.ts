@@ -5,9 +5,14 @@ export type OwnerConfig = {
   sessionSecret: string;
   origin: string;
   password?: string;
+  whatsappRevision?: string;
 };
 
 let reportedProductionPassword = false;
+
+export function ownerWhatsAppEnabled() {
+  return process.env.ADMIN_WHATSAPP_ENABLED === "true";
+}
 
 export function ownerConfig(
   env: NodeJS.ProcessEnv = process.env,

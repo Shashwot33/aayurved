@@ -2,7 +2,6 @@ import { catalogSource } from "@/lib/catalog";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getStaffAccess } from "@/lib/admin/auth";
-import { ownerSmsEnabled } from "@/lib/admin/owner-sms";
 import { listAdminTherapies } from "@/lib/admin/therapies";
 import { formatCatalogPrice } from "@/lib/db/price";
 import StaffShell from "./StaffShell";
@@ -70,7 +69,7 @@ export default async function AdminPage() {
           ))}
         </ul>
       )}
-      {access.subject === "owner" && ownerSmsEnabled() && <div className="mt-10 border-t border-border pt-6">
+      {access.subject === "owner" && <div className="mt-10 border-t border-border pt-6">
         <Link href="/admin/accounts" className="inline-flex min-h-11 items-center rounded-full border border-primary px-5 font-semibold text-primary">Manage owner accounts</Link>
       </div>}
     </StaffShell>

@@ -4,8 +4,8 @@ export function ownerSmsEnabled() {
   return process.env.ADMIN_OWNER_SMS_DISABLED !== "true";
 }
 
-function config() {
-  if (!ownerSmsEnabled()) return null;
+function config(channel: "sms" | "whatsapp" = "sms") {
+  if (channel === "sms" && !ownerSmsEnabled()) return null;
   const service = process.env.TWILIO_VERIFY_SERVICE_SID;
   const key = process.env.TWILIO_VERIFY_API_KEY;
   const secret = process.env.TWILIO_VERIFY_API_SECRET;
@@ -17,8 +17,8 @@ export function ownerSmsConfigured() {
   return Boolean(config());
 }
 
-async function verifyRequest(endpoint: "Verifications" | "VerificationCheck", params: Record<string, string>) {
-  const settings = config();
+async function verifyRequest(endpoint: "Verifications" | "VerificationCheck", params: Record<string, string>, channel: "sms" | "whatsapp") {
+  const settings = config(channel);
   if (!settings) return null;
   try {
     const response = await fetch(`https://verify.twilio.com/v2/Services/${settings.service}/${endpoint}`, {
@@ -33,14 +33,14 @@ async function verifyRequest(endpoint: "Verifications" | "VerificationCheck", pa
   }
 }
 
-export async function sendOwnerCode(phone: string) {
-  const result = await verifyRequest("Verifications", { To: phone, Channel: "sms" });
+export async function sendOwnerCode(phone: string, channel: "sms" | "whatsapp" = "sms") {
+  const result = await verifyRequest("Verifications", { To: phone, Channel: channel }, channel);
   return result?.status === "pending" && result.to === phone && result.sid && /^VE[a-f\d]{32}$/i.test(result.sid)
     ? result.sid : null;
 }
 
-export async function checkOwnerCode(verification: string, phone: string, code: string) {
-  const result = await verifyRequest("VerificationCheck", { VerificationSid: verification, Code: code });
+export async function checkOwnerCode(verification: string, phone: string, code: string, channel: "sms" | "whatsapp" = "sms") {
+  const result = await verifyRequest("VerificationCheck", { VerificationSid: verification, Code: code }, channel);
   return result?.status === "approved" && result.to === phone;
 }
 

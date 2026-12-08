@@ -50,7 +50,7 @@ export async function proxy(request: NextRequest) {
     return forward(privateHeaders);
   }
 
-  if ((path === "/admin/login/phone" || path === "/admin/accounts") && !ownerSmsEnabled()) return blocked(404);
+  if (path === "/admin/login/phone" && !ownerSmsEnabled()) return blocked(404);
 
   if (path === "/admin/login" || path === "/admin/login/phone") {
     if (request.method !== "GET" && request.method !== "POST") {

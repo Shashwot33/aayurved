@@ -8,6 +8,15 @@ const config = { username: "fixture", passwordHash: "fixture-hash", sessionSecre
 const agent = "fixture user agent";
 const start = 1_000_000;
 
+test("enabling WhatsApp and changing the verified number invalidate prior password sessions", () => {
+  const configured = { ...config, whatsappRevision: "initial" };
+  const { row: oldSession } = newSession(config, agent, null, start);
+  const { row: verifiedSession } = newSession(configured, agent, null, start);
+  assert.equal(sessionValid(oldSession, configured, agent, start), false);
+  assert.equal(sessionValid(verifiedSession, configured, agent, start), true);
+  assert.equal(sessionValid(verifiedSession, { ...configured, whatsappRevision: "changed" }, agent, start), false);
+});
+
 test("a session stores the hash of a random, 32-byte token", () => {
   const { token, row } = newSession(config, agent, null, start);
   assert.equal(Buffer.from(token, "base64url").length, 32);

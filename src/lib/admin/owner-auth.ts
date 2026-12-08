@@ -2,7 +2,7 @@ import "server-only";
 
 import { ownerSmsEnabled } from "./owner-sms";
 
-import { findOwnerAccount } from "./owner-accounts";
+import { findOwnerAccount, ownerWhatsApp } from "./owner-accounts";
 import { cookies, headers } from "next/headers";
 import type { NextRequest } from "next/server";
 import { ownerConfig } from "./owner-config.ts";
@@ -22,7 +22,10 @@ export async function getOwnerAccess(request?: NextRequest) {
   const touch = !request && !requestHeaders.has("next-router-prefetch") &&
     !requestHeaders.has("next-router-segment-prefetch") && requestHeaders.get("purpose") !== "prefetch" &&
     requestHeaders.get("sec-purpose") !== "prefetch";
-  const session = await readSession(config, token, requestHeaders.get("user-agent") ?? "", touch).catch(() => null);
+  const session = await (async () => {
+    const whatsapp = await ownerWhatsApp();
+    return readSession({ ...config, whatsappRevision: whatsapp?.revision }, token, requestHeaders.get("user-agent") ?? "", touch);
+  })().catch(() => null);
   if (!session) return { status: "anonymous" as const };
   if (!session.account_id) return { status: "authorized" as const, subject: "owner", name: "Superadmin", origin: config.origin };
   if (!ownerSmsEnabled()) return { status: "anonymous" as const };

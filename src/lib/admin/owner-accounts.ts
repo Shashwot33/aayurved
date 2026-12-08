@@ -6,6 +6,7 @@ import { databaseOptions } from "../db/config.ts";
 import { localEditorialStore } from "../db/editorial-local.ts";
 import { revokeSessions } from "./session-store.ts";
 import { decryptPhone, encryptPhone, lookupPhone } from "./phone-encryption.ts";
+import { ownerWhatsAppEnabled } from "./owner-config.ts";
 
 type Account = { id: string; slot: number; phone: string; name: string | null };
 type StoredAccount = Omit<Account, "phone"> & { phone_ciphertext: Buffer };
@@ -29,6 +30,37 @@ export function normalizeOwnerPhone(input: unknown) {
   const digits = input.trim().replace(/[ ()-]/g, "");
   if (/^9[78]\d{8}$/.test(digits)) return "+977" + digits;
   return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
+}
+
+type WhatsAppNumber = { phone: string; revision: string };
+const localWhatsApp = localEditorialStore<WhatsAppNumber>("admin-whatsapp");
+
+export async function ownerWhatsApp(): Promise<WhatsAppNumber | null> {
+  const initial = process.env.ADMIN_WHATSAPP_PHONE?.trim();
+  if (!ownerWhatsAppEnabled()) return null;
+  const phone = normalizeOwnerPhone(initial);
+  if (!phone) throw new Error("Invalid admin WhatsApp number.");
+  const db = database();
+  if (!db) return (await localWhatsApp.list())[0] ?? { phone, revision: phone };
+  const { rows: [row] } = await db.query<{ revision: string; encrypted_phone: Buffer }>(
+    "SELECT revision, encrypted_phone FROM catalog.admin_whatsapp WHERE singleton",
+  );
+  return row ? { revision: row.revision, phone: decryptPhone(row.encrypted_phone, "admin-whatsapp") } : { phone, revision: phone };
+}
+
+export async function changeOwnerWhatsApp(current: WhatsAppNumber, phone: string) {
+  const revision = randomUUID();
+  const db = database();
+  if (!db) return localWhatsApp.change((rows) => {
+    if ((rows[0]?.revision ?? normalizeOwnerPhone(process.env.ADMIN_WHATSAPP_PHONE)) !== current.revision) return false;
+    rows[0] = { phone, revision };
+    return true;
+  });
+  const encrypted = encryptPhone(phone, "admin-whatsapp");
+  const result = current.revision === current.phone
+    ? await db.query("INSERT INTO catalog.admin_whatsapp (revision, encrypted_phone) VALUES ($1,$2) ON CONFLICT DO NOTHING", [revision, encrypted])
+    : await db.query("UPDATE catalog.admin_whatsapp SET revision=$1, encrypted_phone=$2 WHERE revision=$3", [revision, encrypted, current.revision]);
+  return Boolean(result.rowCount);
 }
 
 function accountFromRow({ phone_ciphertext, ...row }: StoredAccount): Account {

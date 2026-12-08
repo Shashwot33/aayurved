@@ -26,7 +26,8 @@ export function tokenHash(token: string | undefined) {
 export function sessionBinding(config: OwnerConfig, userAgent: string, accountId: string | null) {
   return createHmac("sha256", Buffer.from(config.sessionSecret, "hex"))
     .update(JSON.stringify([userAgent, accountId, accountId === null
-      ? [config.username ?? config.email, config.password ?? config.passwordHash] : null]))
+      ? [config.username ?? config.email, config.password ?? config.passwordHash,
+        ...(config.whatsappRevision ? [config.whatsappRevision] : [])] : null]))
     .digest("hex");
 }
 
