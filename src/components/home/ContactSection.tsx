@@ -76,8 +76,8 @@ export default function ContactSection() {
                 />
               </Link>
             </div>
-            {(contact.facebookUrl || contact.instagramUrl) && (
-              <div className="mt-6 flex items-center gap-5">
+            {(contact.facebookUrl || contact.instagramUrl || contact.tiktokUrl) && (
+              <div className="mt-6 flex flex-wrap items-center gap-5">
                 {contact.facebookUrl && (
                   <a
                     href={contact.facebookUrl}
@@ -99,6 +99,17 @@ export default function ContactSection() {
                     className={`inline-flex items-center gap-2 font-body text-sm font-semibold text-primary ${focusRing}`}
                   >
                     <SocialIcon platform="instagram" /> Instagram
+                  </a>
+                )}
+                {contact.tiktokUrl && (
+                  <a
+                    href={contact.tiktokUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 font-body text-sm font-semibold text-primary ${focusRing}`}
+                  >
+                    <SocialIcon platform="tiktok" /> TikTok
+                    <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 )}
               </div>

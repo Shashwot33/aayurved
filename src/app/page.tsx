@@ -1,6 +1,5 @@
 import { therapyCardSummary } from "@/lib/therapy-card";
 import { catalogPackages, catalogTherapies, featuredCatalogTherapies } from "@/lib/catalog";
-import GuestReviews from "@/components/home/GuestReviews";
 import Hero from "@/components/home/Hero";
 import FeaturedTreatments from "@/components/home/FeaturedTreatments";
 import TherapyShowcase from "@/components/home/TherapyShowcase";
@@ -25,7 +24,6 @@ export default async function Home() {
       {allTherapies.length > 0 && <TherapyShowcase therapies={allTherapies.map(therapyCardSummary)} />}
       <SpaPackages packages={packages} />
       <ContactSection />
-      <GuestReviews />
     </div>
   );
 }

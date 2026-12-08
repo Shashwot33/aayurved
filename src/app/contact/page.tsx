@@ -88,6 +88,12 @@ export default function ContactPage() {
                     <SocialIcon platform="instagram" /> Instagram page
                   </a>
                 )}
+                {contact.tiktokUrl && (
+                  <a href={contact.tiktokUrl} target="_blank" rel="noopener noreferrer" className={`flex min-h-12 items-center gap-3 rounded-full border border-border px-5 font-body text-sm font-semibold text-primary ${focusRing}`}>
+                    <SocialIcon platform="tiktok" /> TikTok page
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
               </div>
               <DoctorHours />
             </div>

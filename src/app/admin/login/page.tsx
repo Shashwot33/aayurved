@@ -67,9 +67,6 @@ export default async function OwnerLoginPage({ searchParams }: { searchParams: P
           </button>
         </form>}
 
-        <p className="mt-4 text-center text-xs text-muted">
-          Recovery access for the superadmin.
-        </p>
       </div>
     </main>
   );
